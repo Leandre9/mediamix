@@ -98,7 +98,7 @@ L'option B offre la meilleure intégration de libmpv, mais elle coûte trop cher
 
 ### Négatives
 - **Paquet plus volumineux**, puisque l'AppImage embarque un interpréteur Python, Qt, ainsi que `libmpv` et ses dépendances (ffmpeg…), dont les licences LGPL/GPL doivent être respectées. C'est acceptable pour un media center. Un Flatpak basé sur `io.qt.PySide.BaseApp` reste une alternative si l'AppImage pose problème.
-- **Permissions des extensions non garanties par le langage.** Un processus Python peut accéder librement au disque et au réseau : les permissions déclarées ne s'appliquent qu'aux appels passant par notre API, sauf à ajouter un sandboxing au niveau de l'OS (bubblewrap, Landlock, seccomp). Ce point est traité dans l'ADR 002.
+- **Permissions des extensions non garanties par le langage.** Un processus Python peut accéder librement au disque et au réseau : les permissions déclarées ne s'appliquent qu'aux appels passant par notre API, sauf à ajouter un sandboxing au niveau de l'OS (bubblewrap, Landlock, seccomp). Ce point est traité dans l'ADR 003.
 - **Performances du scan** inférieures au C++. Elles restent largement suffisantes pour 1 000 fichiers et seront mesurées comme l'exige le sujet. Les opérations lourdes (sondage des fichiers, hash) sont confiées à des threads ou des processus.
 - Deux écosystèmes à outiller en CI (Python et Node).
 
@@ -113,6 +113,7 @@ L'option B offre la meilleure intégration de libmpv, mais elle coûte trop cher
 | Taille et compatibilité de l'AppImage | Build sur une image de base ancienne en CI, puis test de lancement sur une distribution propre. |
 
 ### Suivi
-- ADR 002 : protocole et format des extensions (manifeste, permissions, cycle de vie).
-- ADR 003 : format du thème.
+- ADR 002 : choix du moteur de lecture (comparaison détaillée libmpv / libVLC / GStreamer, licences).
+- ADR 003 : protocole et format des extensions (manifeste, permissions, cycle de vie).
+- ADR 004 : format du thème.
 - Le README reprend la stack dans sa section « Stack technique ».
