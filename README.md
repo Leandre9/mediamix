@@ -1,0 +1,84 @@
+# MediaMix
+
+![CI](https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/actions/workflows/ci.yml/badge.svg)
+
+MediaMix est un media center de salon pour Linux. Il rassemble vos films, séries et musiques, qu'ils soient sur la machine ou sur un partage réseau, dans une interface pensée pour la télévision. On le pilote depuis le navigateur de son smartphone, sans application à installer.
+
+## Fonctionnalités
+
+- Médiathèque : films, séries, musique, avec scan automatique et reconnaissance des noms de fichiers
+- Lecture vidéo et audio (MP4, MKV, WebM), choix des pistes audio et des sous-titres, reprise de lecture
+- Interface lisible à 3 mètres, navigable entièrement au clavier, compatible avec le lecteur d'écran Orca
+- Télécommande web sur smartphone, appairée par code
+- Extensions isolées, avec des permissions déclarées
+
+> Certaines fonctionnalités sont en cours de développement.
+
+## Prérequis
+
+- Linux (X11 ou Wayland)
+- [uv](https://docs.astral.sh/uv/) (installe Python 3.12 automatiquement)
+- libmpv (Fedora : `sudo dnf install mpv-libs`, Debian/Ubuntu : `sudo apt install libmpv2`)
+- Node.js 22 et pnpm, pour la télécommande
+
+## Installation
+
+```bash
+git clone https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25.git
+cd G-PRO-500-PAR-5-1-professionalwork-25
+cd app && uv sync && cd ..
+cd remote && pnpm install --frozen-lockfile && cd ..
+```
+
+## Lancement
+
+```bash
+cd app && uv run mediacenter
+```
+
+_À compléter : ouverture de la télécommande et appairage._
+
+## Tests
+
+```bash
+cd app && uv run pytest
+cd remote && pnpm test
+```
+
+_À compléter au fil du projet._
+
+## Structure du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `app/` | le media center (Python, Qt / QML) |
+| `remote/` | la télécommande (TypeScript) |
+| `extensions/` | SDK et extensions d'exemple |
+| `docs/` | documentation technique et ADR |
+| `scripts/` | scripts de build et de démo |
+| `tests/` | tests Python |
+
+## Documentation
+
+- [Décisions d'architecture (ADR)](docs/adr/)
+  - [ADR 001 — Stack technique](docs/adr/001-stack.md)
+  - [ADR 002 — Moteur de lecture](docs/adr/002-moteur-lecture.md)
+  - [ADR 003 — Architecture générale](docs/adr/003-architecture.md)
+- Guide de développement d'extensions : _à venir_
+
+## Usage de l'IA
+
+| Outil | Utilisé pour | Exemples |
+|---|---|---|
+| Claude Code (Anthropic) | docs | relecture et rédaction des ADR, descriptions de PR, README |
+| Claude Code (Anthropic) | code | _à compléter_ |
+| _à compléter_ | tests | _à compléter_ |
+| _à compléter_ | visuels | logo, icônes, maquettes : _à compléter_ |
+
+Chaque contenu produit avec l'aide d'une IA est relu et validé par un membre de l'équipe avant le merge.
+
+## Équipe
+
+- Léandre Rocher
+- Guigonon Jean Marc Kottin
+- Noah Heurteaut
