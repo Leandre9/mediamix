@@ -1,6 +1,6 @@
 # ADR 001 — Choix de la stack technique
 
-- **Statut :** Proposé (passe à « Accepté » au merge de la PR)
+- **Statut :** Accepté
 - **Date :** 2026-11-06
 - **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
 - **Issue liée :** #1
@@ -98,14 +98,14 @@ L'option B offre la meilleure intégration de libmpv, mais elle coûte trop cher
 
 ### Négatives
 - **Paquet plus volumineux**, puisque l'AppImage embarque un interpréteur Python, Qt, ainsi que `libmpv` et ses dépendances (ffmpeg…), dont les licences LGPL/GPL doivent être respectées. C'est acceptable pour un media center. Un Flatpak basé sur `io.qt.PySide.BaseApp` reste une alternative si l'AppImage pose problème.
-- **Permissions des extensions non garanties par le langage.** Un processus Python peut accéder librement au disque et au réseau : les permissions déclarées ne s'appliquent qu'aux appels passant par notre API, sauf à ajouter un sandboxing au niveau de l'OS (bubblewrap, Landlock, seccomp). Ce point est traité dans l'ADR 003.
+- **Permissions des extensions non garanties par le langage.** Un processus Python peut accéder librement au disque et au réseau : les permissions déclarées ne s'appliquent qu'aux appels passant par notre API, sauf à ajouter un sandboxing au niveau de l'OS (bubblewrap, Landlock, seccomp). Le principe est posé dans l'ADR 003, le niveau de garantie sera fixé dans l'ADR 004.
 - **Performances du scan** inférieures au C++. Elles restent largement suffisantes pour 1 000 fichiers et seront mesurées comme l'exige le sujet. Les opérations lourdes (sondage des fichiers, hash) sont confiées à des threads ou des processus.
 - Deux écosystèmes à outiller en CI (Python et Node).
 
 ### Risques et mesures
 | Risque | Mesure |
 |---|---|
-| Intégration du rendu libmpv dans QML depuis Python | Prototype (spike) pendant la première semaine. Sous Qt 6, `QQuickFramebufferObject` exige le backend OpenGL : le forcer avec `QQuickWindow.setGraphicsApi(QSGRendererInterface.OpenGL)` dès le prototype. Repli 1 : embarquer la fenêtre mpv (`wid`) dans un `QWindow`. Repli 2 : passer le composant lecteur en C++ (plugin QML), le reste restant en Python. Ce repli a un coût : le plugin doit être compilé contre la même version de Qt que les wheels PySide6, ce qui complique le build et l'AppImage. |
+| Intégration du rendu libmpv dans QML depuis Python | Prototype (spike) pendant la première semaine. Sous Qt 6, `QQuickFramebufferObject` exige le backend OpenGL : le forcer avec `QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.OpenGL)` dès le prototype. Repli 1 : embarquer la fenêtre mpv (`wid`) dans un `QWindow` (X11 / XWayland uniquement, ne fonctionne pas en Wayland natif). Repli 2 : passer le composant lecteur en C++ (plugin QML), le reste restant en Python. Ce repli a un coût : le plugin doit être compilé contre la même version de Qt que les wheels PySide6, ce qui complique le build et l'AppImage. |
 | Lecture par mpv des fichiers situés sur un partage SMB | Les versions récentes de mpv ne lisent plus `smb://` en natif (à vérifier sur la version retenue). Valider pendant le prototype l'une des solutions : protocole de flux Python enregistré dans `python-mpv` (lecture via `smbprotocol`), relais HTTP local, ou montage du partage (gvfs / cifs). |
 | Rendu vidéo sous Wayland | Tester sous Wayland et X11. Forcer XWayland dans l'AppImage si nécessaire. |
 | Support d'Orca sur des composants QML personnalisés | Vérifier tôt avec Orca et Accerciser un écran type (liste, focus, lecteur). Repli : synthèse vocale intégrée. |
@@ -114,6 +114,7 @@ L'option B offre la meilleure intégration de libmpv, mais elle coûte trop cher
 
 ### Suivi
 - ADR 002 : choix du moteur de lecture (comparaison détaillée libmpv / libVLC / GStreamer, licences).
-- ADR 003 : protocole et format des extensions (manifeste, permissions, cycle de vie).
-- ADR 004 : format du thème.
-- Le README reprend la stack dans sa section « Stack technique ».
+- ADR 003 : architecture générale (composants, API de contrôle, principe d'isolation des extensions).
+- ADR 004 : protocole et format des extensions (manifeste, permissions, cycle de vie).
+- ADR 005 : format du thème.
+- Le README renvoie vers les ADR dans sa section « Documentation ».

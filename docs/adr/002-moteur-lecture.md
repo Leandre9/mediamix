@@ -1,6 +1,6 @@
 # ADR 002 — Choix du moteur de lecture
 
-- **Statut :** Proposé (passe à « Accepté » au merge de la PR, sous réserve du POC de lecture)
+- **Statut :** Accepté, sous réserve de la validation par le POC de lecture
 - **Date :** 2026-11-06
 - **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
 - **Issue liée :** #2
@@ -77,12 +77,7 @@ Notation de 1 (défavorable) à 5 (favorable). Comme pour l'ADR 001, le total es
 
 Les licences sont à revérifier sur les versions exactes embarquées dans le paquet.
 
-**Conséquence pour le projet.** Avec la libmpv des distributions (compilée en GPL), l'AppImage distribuée doit être sous une licence compatible GPL. Deux possibilités :
-
-- publier le media center sous **GPLv3** (ou GPLv2+), ce qui est la solution la plus simple ;
-- compiler libmpv en LGPL dans la CI, si l'équipe veut une licence plus permissive.
-
-La licence du projet doit être choisie avant la première release.
+**Conséquence pour le projet.** Avec la libmpv des distributions (compilée en GPL), l'AppImage distribuée doit être sous une licence compatible GPL. Le projet est donc publié sous **GPLv3** (voir le fichier `LICENSE`), ce qui évite d'avoir à compiler libmpv en LGPL dans la CI.
 
 ## Décision
 
@@ -102,7 +97,7 @@ Le choix devient définitif quand le POC (#12) démontre, sous Wayland et X11 :
 - [ ] la reprise à une position enregistrée ;
 - [ ] la lecture d'un fichier situé sur un partage SMB (voir les risques de l'ADR 001).
 
-Si l'API de rendu échoue, le POC teste l'embarquement de fenêtre mpv (`wid`), puis libVLC.
+Si l'API de rendu échoue, le POC teste l'embarquement de fenêtre mpv (`wid`, X11 / XWayland uniquement), puis libVLC.
 
 ## Conséquences
 
@@ -112,6 +107,6 @@ Si l'API de rendu échoue, le POC teste l'embarquement de fenêtre mpv (`wid`), 
 - Position de lecture facile à suivre pour la reprise et pour l'API de contrôle (observation de `time-pos`).
 
 ### Négatives
-- Contrainte de licence GPL, sauf à compiler libmpv nous-mêmes.
+- Contrainte de licence GPL, assumée par le choix de la GPLv3 pour le projet.
 - `python-mpv` est maintenu par une seule personne : on isole son usage derrière une interface `Player` pour pouvoir changer de binding ou de moteur.
 - La reprise de lecture est gérée par notre base de données, pas par la fonction `watch-later` de mpv, pour rester synchronisée avec la médiathèque.

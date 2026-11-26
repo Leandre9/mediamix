@@ -1,6 +1,6 @@
 # ADR 003 — Architecture générale
 
-- **Statut :** Proposé (passe à « Accepté » au merge de la PR)
+- **Statut :** Accepté
 - **Date :** 2026-11-06
 - **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
 - **Issue liée :** #3
@@ -52,8 +52,8 @@ flowchart LR
             ExtHost["Hôte des extensions<br/>permissions, cycle de vie"]
             Bus(("Bus d'événements"))
             DB[("SQLite")]
-            Keyring[["Trousseau système<br/>identifiants SMB"]]
         end
+        Keyring[["Trousseau système<br/>(Secret Service)<br/>identifiants SMB"]]
         Ext1["Extension A<br/>processus séparé"]
         Ext2["Extension B<br/>processus séparé"]
     end
@@ -128,7 +128,7 @@ Ce paragraphe fixe le principe. Le format détaillé (manifeste, liste des permi
 
 ### Appairage
 
-Toute la télécommande, sauf la page d'appairage, exige un jeton. Le principe :
+Toute l'API exige un jeton, sauf la route d'appairage et les fichiers statiques de la page de la télécommande. Le principe :
 
 ```mermaid
 sequenceDiagram
@@ -171,5 +171,3 @@ sequenceDiagram
 | L'API est servie en HTTP sans chiffrement : un jeton peut être intercepté sur le réseau local | Risque accepté pour un usage domestique et documenté. HTTPS avec certificat auto-signé à étudier plus tard, si le temps le permet. |
 | Les permissions des extensions sont contournables sans bac à sable | Bac à sable de l'OS quand il est disponible ; niveau de garantie fixé dans l'ADR 004. |
 | Trop d'événements de position sur le WebSocket | Limitation à environ 1 message par seconde pour la position, et envoi immédiat des changements d'état (pause, fin…). |
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
