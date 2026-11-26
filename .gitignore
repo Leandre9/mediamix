@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+remote/dist/
+
+# Builds
+build/
+dist/
+AppDir/
+squashfs-root/
+*.AppImage
+
+# Médias
+*.mp4
+*.mkv
+*.webm
+*.avi
+*.mov
+*.mp3
+*.flac
+*.ogg
+*.m4a
+media/
+
+# Données locales
+*.db
+*.sqlite3
+
+# Secrets
+.env
+
+# Éditeurs et OS
+.idea/
+.DS_Store
