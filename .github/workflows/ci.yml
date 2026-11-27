@@ -3,19 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-    paths:
-      - "app/**"
-      - "remote/**"
-      - "tests/**"
-      - ".github/workflows/**"
 
   pull_request:
     branches: [main]
-    paths:
-      - "app/**"
-      - "remote/**"
-      - "tests/**"
-      - ".github/workflows/**"
 
 jobs:
     app:
