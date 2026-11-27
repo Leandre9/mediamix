@@ -59,12 +59,69 @@ docs: add ADR 002 on playback engine choice
 
 Un changement qui casse la compatibilité se signale par un `!` après le type (`feat(api)!: ...`) et une ligne `BREAKING CHANGE:` dans le corps.
 
+## Style de code
+
+Le style est appliqué automatiquement. Les outils sont ceux de l'[ADR 001](docs/adr/001-stack.md) :
+
+| Partie | Lint | Formatage | Types | Config |
+|---|---|---|---|---|
+| Media center (`app/`) | Ruff | Ruff | mypy (`strict`) | `app/pyproject.toml` |
+| Télécommande (`remote/`) | ESLint | Prettier | TypeScript (`tsc`) | `remote/eslint.config.mjs`, `remote/.prettierrc` |
+
+### Hook pre-commit
+
+À installer une fois après le clonage, depuis la racine du dépôt :
+
+```bash
+uv tool install pre-commit
+pre-commit install
+```
+
+À chaque `git commit`, les hooks vérifient les fichiers commités :
+
+- les hooks qui savent corriger (format, imports, espaces, fin de fichier) **modifient les fichiers et bloquent le commit**. Il suffit de relire les corrections, de refaire `git add`, puis de recommiter ;
+- les erreurs qui demandent une correction à la main (mypy, certaines règles ESLint) **bloquent le commit** jusqu'à ce qu'elles soient corrigées.
+
+Pour lancer tous les hooks sur tout le dépôt :
+
+```bash
+pre-commit run --all-files
+```
+
+On ne contourne pas les hooks avec `git commit --no-verify` : la CI lance les mêmes vérifications et bloquera la PR.
+
+### Commandes manuelles
+
+Media center, depuis `app/` :
+
+```bash
+uv run ruff check .          # lint
+uv run ruff check --fix .    # lint avec corrections automatiques
+uv run ruff format .         # formatage
+uv run mypy src              # vérification des types
+uv run pytest                # tests
+```
+
+Télécommande, depuis `remote/` :
+
+```bash
+pnpm lint                    # lint
+pnpm format                  # formatage
+pnpm format:check            # vérification du formatage sans modifier
+pnpm test                    # tests
+pnpm build                   # compilation TypeScript et build Vite
+```
+
+### Intégration continue
+
+La CI (`.github/workflows/ci.yml`) lance sur chaque PR vers `main` le lint, la vérification du formatage, mypy, les tests et le build des deux parties. Une PR ne peut pas être mergée si la CI échoue.
+
 ## Pull requests
 
 - Une PR traite **une seule issue**.
 - Le titre suit la même convention que les commits.
 - La description indique : le contexte (`Closes #…`), ce qui change, comment tester, et les points à relire.
-- Avant de demander une review : les tests passent en local et le lint est propre.
+- Avant de demander une review : `pre-commit run --all-files` passe et les tests passent en local (voir « Style de code »).
 
 ## Versionnage
 

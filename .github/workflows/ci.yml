@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+jobs:
+    app:
+        runs-on: self-hosted
+
+        permissions:
+            contents: read
+
+        defaults:
+            run:
+                working-directory: app
+
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Setup uv
+              uses: astral-sh/setup-uv@v6
+              with:
+                  enable-cache: true
+                  cache-dependency-glob: app/uv.lock
+
+            - name: Install dependencies
+              run: uv sync --locked
+
+            - name: Lint (ruff)
+              run: uv run ruff check .
+
+            - name: Check formatting (ruff)
+              run: uv run ruff format --check .
+
+            - name: Type check (mypy)
+              run: uv run mypy src
+
+            - name: Tests (pytest)
+              run: uv run pytest
+
+            - name: Build
+              run: uv build
+
+    remote:
+        runs-on: self-hosted
+
+        permissions:
+            contents: read
+
+        defaults:
+            run:
+                working-directory: remote
+
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6
+              with:
+                version: 12
+
+            - name: Install Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: pnpm
+                  cache-dependency-path: remote/pnpm-lock.yaml
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Test lint (eslint)
+              run: pnpm lint
+
+            - name: Format check (prettier)
+              run: pnpm format:check
+
+            - name: Tests (vitest)
+              run: pnpm test
+
+            - name: Build
+              run: pnpm build
