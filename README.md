@@ -51,12 +51,11 @@ _À compléter au fil du projet._
 
 | Dossier | Contenu |
 |---|---|
-| `app/` | le media center (Python, Qt / QML) |
+| `app/` | le media center (Python, Qt / QML) et ses tests (`app/tests/`) |
 | `remote/` | la télécommande (TypeScript) |
 | `extensions/` | SDK et extensions d'exemple |
 | `docs/` | documentation technique et ADR |
 | `scripts/` | scripts de build et de démo |
-| `tests/` | tests Python |
 
 ## Documentation
 

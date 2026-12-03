@@ -1,7 +1,7 @@
 [project]
 name = "mediacenter"
 version = "0.1.0"
-description = "Add your description here"
+description = "MediaMix living room media center for Linux, controlled from a smartphone browser"
 readme = "README.md"
 authors = [
     { name = "noo-noo", email = "noah.heurteaut@epitech.eu" }
