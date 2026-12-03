@@ -29,7 +29,7 @@ jobs:
                   cache-dependency-glob: app/uv.lock
 
             - name: install QtLib
-              run: apt install libgl1-mesa-glx
+              run: sudo apt install libgl1-mesa-glx
 
             - name: Install dependencies
               run: uv sync --locked
