@@ -11,4 +11,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - README, guide de contribution
 - ADR 001 (stack technique), ADR 002 (moteur de lecture), ADR 003 (architecture)
 - LICENSE, CHANGELOG, CODE_OF_CONDUCT, `.env.example`
+- Base SQLite de la médiathèque (SQLAlchemy, migrations Alembic appliquées au démarrage) et documentation du modèle de données
+- ADR 005 (accès aux données de la médiathèque)
 - Interface de lecture `Player`, implémentation libmpv (`MpvPlayer`) et affichage de la vidéo dans la scène QML (`MpvVideoItem`)
+
+### Removed
+- Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine
