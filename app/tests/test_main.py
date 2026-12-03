@@ -1,8 +1,10 @@
-import pytest
+from pytestqt.qtbot import QtBot
 
-from mediacenter import main
+from mediacenter.ui import MainWindow
 
 
-def test_main_prints_hello(capsys: pytest.CaptureFixture[str]) -> None:
-    main()
-    assert capsys.readouterr().out == "Hello from mediacenter!\n"
+def test_main_window_opens(qtbot: QtBot) -> None:
+    window = MainWindow()
+    window.show()
+    qtbot.waitExposed(window.window)
+    assert window.window.isVisible()
