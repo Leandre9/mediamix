@@ -1,0 +1,166 @@
+"""Implémentation de ``Player`` avec libmpv (via ``python-mpv``).
+
+libmpv appelle nos fonctions depuis son propre thread d'événements. Ces appels sont
+convertis en signaux Qt internes, connectés en file d'attente (``QueuedConnection``) :
+l'état du lecteur n'est donc modifié, et les signaux publics émis, que sur le thread
+principal.
+"""
+
+import locale
+from collections.abc import Callable
+from typing import Any
+
+from PySide6.QtCore import QObject, Qt, Signal, Slot
+
+from mediacenter.player.base import PlaybackState, Player, clamp_volume
+
+# Valeurs de l'API client de mpv (client.h), stables entre versions.
+END_FILE_EVENT_ID = 7
+END_FILE_REASON_EOF = 0
+END_FILE_REASON_ERROR = 4
+
+OBSERVED_PROPERTIES = ("time-pos", "duration", "pause", "volume")
+
+
+def create_mpv() -> Any:
+    """Crée une instance libmpv configurée pour un rendu dans la scène QML."""
+    import mpv  # import tardif : charge libmpv, absente des environnements de test
+
+    # libmpv exige LC_NUMERIC=C ; Qt peut l'avoir modifié à la création de l'application.
+    locale.setlocale(locale.LC_NUMERIC, "C")
+    return mpv.MPV(
+        vo="libmpv",  # rendu fourni par MpvVideoItem, pas de fenêtre mpv
+        idle="yes",
+        keep_open="no",
+        input_default_bindings=False,
+        input_vo_keyboard=False,
+        osc=False,
+        ytdl=False,
+        hwdec="auto-safe",
+    )
+
+
+class MpvPlayer(Player):
+    """Lecteur libmpv. ``mpv_factory`` permet d'injecter un faux libmpv dans les tests."""
+
+    # Signaux internes émis depuis le thread de libmpv.
+    _mpv_property = Signal(str, object)
+    _mpv_end_file = Signal(int, int)
+
+    def __init__(
+        self, parent: QObject | None = None, mpv_factory: Callable[[], Any] = create_mpv
+    ) -> None:
+        super().__init__(parent)
+        self._mpv: Any = mpv_factory()
+        # Une surface vidéo est attachée mais son contexte de rendu n'existe pas encore :
+        # libmpv refuserait la vidéo (« vo » non initialisé), on diffère donc la lecture.
+        self._waiting_for_video_output = False
+        self._pending_play: tuple[str, float] | None = None
+        queued = Qt.ConnectionType.QueuedConnection
+        self._mpv_property.connect(self._on_mpv_property, queued)
+        self._mpv_end_file.connect(self._on_mpv_end_file, queued)
+        for name in OBSERVED_PROPERTIES:
+            self._mpv.observe_property(name, self._forward_property)
+        self._mpv.register_event_callback(self._forward_event)
+        self._mpv.volume = self.volume
+
+    @property
+    def mpv(self) -> Any:
+        """Instance libmpv, utilisée par ``MpvVideoItem`` pour le rendu."""
+        return self._mpv
+
+    # --- Commandes -------------------------------------------------------------------------
+
+    def play(self, uri: str, start: float = 0.0) -> None:
+        if self._waiting_for_video_output:
+            self._pending_play = (uri, start)
+        else:
+            self._load(uri, start)
+        self._set_state(PlaybackState.PLAYING)
+
+    def _load(self, uri: str, start: float) -> None:
+        self._mpv.loadfile(uri, start=f"{start:.3f}")
+        self._mpv.pause = False
+
+    def wait_for_video_output(self) -> None:
+        """Appelé par ``MpvVideoItem`` : la lecture attendra que son rendu soit prêt."""
+        self._waiting_for_video_output = True
+
+    @Slot()
+    def video_output_ready(self) -> None:
+        """Le contexte de rendu existe : lance la lecture demandée entre-temps, s'il y en a une."""
+        self._waiting_for_video_output = False
+        if self._pending_play is not None and self.state is not PlaybackState.STOPPED:
+            uri, start = self._pending_play
+            self._load(uri, start)
+            if self.state is PlaybackState.PAUSED:
+                self._mpv.pause = True
+        self._pending_play = None
+
+    def pause(self) -> None:
+        if self.state is PlaybackState.PLAYING:
+            self._mpv.pause = True
+            self._set_state(PlaybackState.PAUSED)
+
+    def resume(self) -> None:
+        if self.state is PlaybackState.PAUSED:
+            self._mpv.pause = False
+            self._set_state(PlaybackState.PLAYING)
+
+    def stop(self) -> None:
+        self._pending_play = None
+        if self.state is not PlaybackState.STOPPED:
+            self._mpv.stop()
+            self._set_state(PlaybackState.STOPPED)
+
+    def seek(self, position: float) -> None:
+        if self.state is not PlaybackState.STOPPED:
+            self._mpv.seek(max(0.0, position), reference="absolute")
+
+    def set_volume(self, volume: int) -> None:
+        volume = clamp_volume(volume)
+        self._mpv.volume = volume
+        self._set_volume(volume)
+
+    def shutdown(self) -> None:
+        """Libère libmpv. À appeler à la fermeture de l'application, après la fermeture des
+        fenêtres qui affichent la vidéo (libmpv exige que le contexte de rendu soit libéré)."""
+        self._mpv.terminate()
+
+    # --- Thread de libmpv : on ne fait que relayer -----------------------------------------
+
+    def _forward_property(self, name: str, value: object) -> None:
+        self._mpv_property.emit(name, value)
+
+    def _forward_event(self, event: Any) -> None:
+        if event.event_id.value == END_FILE_EVENT_ID:
+            data = event.data
+            self._mpv_end_file.emit(int(data.reason), int(data.error))
+
+    # --- Thread principal ------------------------------------------------------------------
+
+    @Slot(str, object)
+    def _on_mpv_property(self, name: str, value: object) -> None:
+        if name == "volume" and isinstance(value, int | float):
+            self._set_volume(round(value))
+            return
+        # Après un arrêt, des valeurs de l'ancien média peuvent encore arriver : on les ignore.
+        if self.state is PlaybackState.STOPPED:
+            return
+        if name == "time-pos" and isinstance(value, int | float):
+            self._set_position(float(value))
+        elif name == "duration" and isinstance(value, int | float):
+            self._set_duration(float(value))
+        elif name == "pause" and isinstance(value, bool):
+            self._set_state(PlaybackState.PAUSED if value else PlaybackState.PLAYING)
+
+    @Slot(int, int)
+    def _on_mpv_end_file(self, reason: int, error: int) -> None:
+        # Les autres raisons (arrêt, remplacement par un nouveau média) sont déjà gérées par
+        # stop() et play().
+        if reason == END_FILE_REASON_EOF:
+            self._set_state(PlaybackState.STOPPED)
+            self.playback_finished.emit()
+        elif reason == END_FILE_REASON_ERROR:
+            self._set_state(PlaybackState.STOPPED)
+            self.error_occurred.emit(f"Lecture impossible (code libmpv {error})")
