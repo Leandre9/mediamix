@@ -2,7 +2,7 @@
 
 - **Statut :** Accepté
 - **Date :** 2026-11-06
-- **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
+- **Décideurs :** Léandre Rocher, Noah Heurteaut
 - **Issue liée :** #1
 
 ## Contexte
@@ -16,7 +16,7 @@ Le projet consiste à développer un media center de salon sous Linux, piloté d
 5. **API de contrôle.** Un serveur HTTP/WebSocket embarqué sur le réseau local sert aussi la page de la télécommande.
 6. **Médiathèque.** Elle s'appuie sur une base locale (entités source, média, film, série, saison, épisode, artiste, album, morceau, extension), un scan incrémental, un cache hors ligne et un stockage sécurisé des identifiants SMB.
 7. **Qualité.** Les tests doivent pouvoir mocker les API externes et se lancer en une commande. Un paquet Linux (AppImage, Flatpak ou .deb) est produit automatiquement par la CI.
-8. **Calendrier.** Le projet se fait en équipe de trois, sur deux jours par semaine, d'octobre à février. La médiathèque et la lecture doivent être démontrables au Suivi 2, début décembre.
+8. **Calendrier.** Le projet se fait en équipe de deux, sur deux jours par semaine, d'octobre à février. La médiathèque et la lecture doivent être démontrables au Suivi 2, début décembre.
 
 Les compétences de l'équipe sont **Python**, **TypeScript / JavaScript** et **C++**.
 

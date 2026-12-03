@@ -2,7 +2,7 @@
 
 - **Statut :** Accepté
 - **Date :** 2026-11-06
-- **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
+- **Décideurs :** Léandre Rocher, Noah Heurteaut
 - **Issue liée :** #3
 
 ## Contexte
@@ -157,7 +157,7 @@ sequenceDiagram
 ## Conséquences
 
 ### Positives
-- Architecture simple à développer à trois : un seul processus principal, des modules aux frontières claires, et les services comme point d'entrée unique.
+- Architecture simple à développer à deux : un seul processus principal, des modules aux frontières claires, et les services comme point d'entrée unique.
 - L'interface et la télécommande utilisent les mêmes services : une fonction disponible dans l'une est facile à exposer dans l'autre.
 - Une extension défaillante ne peut ni bloquer ni faire planter le media center.
 

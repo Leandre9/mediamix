@@ -2,7 +2,7 @@
 
 - **Statut :** Accepté, sous réserve de la validation par le POC de lecture
 - **Date :** 2026-11-06
-- **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
+- **Décideurs :** Léandre Rocher, Noah Heurteaut
 - **Issue liée :** #2
 - **POC lié :** #12
 
