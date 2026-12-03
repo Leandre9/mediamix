@@ -2,14 +2,14 @@
 
 - **Statut :** Accepté
 - **Date :** 2026-11-06
-- **Décideurs :** Léandre Rocher, Guigonon Jean Marc Kottin, Noah Heurteaut
+- **Décideurs :** Léandre Rocher, Noah Heurteaut
 - **Issue liée :** #3
 
 ## Contexte
 
 L'[ADR 001](001-stack.md) fixe la stack (Python + Qt 6 / QML, SQLite, aiohttp, télécommande en TypeScript) et l'[ADR 002](002-moteur-lecture.md) le moteur de lecture (libmpv). Il reste à définir les grands composants du media center, leurs responsabilités et la façon dont ils communiquent.
 
-Le sujet impose :
+Le cahier des charges impose :
 
 - des **extensions** qui tournent chacune dans un **processus séparé**, avec des **permissions déclarées** ;
 - une **API de contrôle** HTTP / WebSocket sur le réseau local, qui sert aussi la page de la **télécommande** ;
@@ -157,7 +157,7 @@ sequenceDiagram
 ## Conséquences
 
 ### Positives
-- Architecture simple à développer à trois : un seul processus principal, des modules aux frontières claires, et les services comme point d'entrée unique.
+- Architecture simple à développer à deux : un seul processus principal, des modules aux frontières claires, et les services comme point d'entrée unique.
 - L'interface et la télécommande utilisent les mêmes services : une fonction disponible dans l'une est facile à exposer dans l'autre.
 - Une extension défaillante ne peut ni bloquer ni faire planter le media center.
 

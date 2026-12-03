@@ -79,6 +79,5 @@ Chaque contenu produit avec l'aide d'une IA est relu et validé par un membre de
 
 ## Équipe
 
-- Léandre Rocher
-- Guigonon Jean Marc Kottin
-- Noah Heurteaut
+- Léandre Rocher — leandre.rocher@epitech.eu
+- Noah Heurteaut — noah.heurteaut@epitech.eu
