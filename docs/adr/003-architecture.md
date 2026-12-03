@@ -9,7 +9,7 @@
 
 L'[ADR 001](001-stack.md) fixe la stack (Python + Qt 6 / QML, SQLite, aiohttp, télécommande en TypeScript) et l'[ADR 002](002-moteur-lecture.md) le moteur de lecture (libmpv). Il reste à définir les grands composants du media center, leurs responsabilités et la façon dont ils communiquent.
 
-Le sujet impose :
+Le cahier des charges impose :
 
 - des **extensions** qui tournent chacune dans un **processus séparé**, avec des **permissions déclarées** ;
 - une **API de contrôle** HTTP / WebSocket sur le réseau local, qui sert aussi la page de la **télécommande** ;

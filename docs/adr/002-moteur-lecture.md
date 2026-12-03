@@ -8,7 +8,7 @@
 
 ## Contexte
 
-Le sujet impose que la lecture passe par une vraie bibliothèque multimédia (libmpv, VLC, GStreamer…). Le lecteur intégré d'un navigateur est interdit, y compris dans une application Electron ou Tauri.
+Le cahier des charges impose que la lecture passe par une vraie bibliothèque multimédia (libmpv, VLC, GStreamer…). Le lecteur intégré d'un navigateur est interdit, y compris dans une application Electron ou Tauri.
 
 L'[ADR 001](001-stack.md) a retenu Python + Qt 6 (PySide6 / QML). Le moteur doit donc :
 
