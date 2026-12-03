@@ -63,6 +63,8 @@ _À compléter au fil du projet._
   - [ADR 001 — Stack technique](docs/adr/001-stack.md)
   - [ADR 002 — Moteur de lecture](docs/adr/002-moteur-lecture.md)
   - [ADR 003 — Architecture générale](docs/adr/003-architecture.md)
+  - [ADR 005 — Accès aux données de la médiathèque](docs/adr/005-acces-donnees.md)
+- [Modèle de données](docs/technique/modele-donnees.md)
 - Guide de développement d'extensions : _à venir_
 
 ## Usage de l'IA
