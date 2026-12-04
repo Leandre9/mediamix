@@ -4,7 +4,11 @@ Window {
     id: window
 
     required property QtObject playback
+    required property QtObject library
     required property bool videoEnabled
+
+    // Écran affiché quand aucune lecture n'est en cours : "home" ou "movies".
+    property string screen: "home"
 
     width: 1920
     height: 1080
@@ -12,16 +16,35 @@ Window {
     visible: false
     title: "MediaMix"
 
-    // Accueil provisoire, en attendant l'écran d'accueil et la médiathèque :
-    // affiché au démarrage et à la fin d'une lecture. Retour quitte l'application.
+    function showScreen(name) {
+        screen = name;
+        if (name === "movies")
+            window.library.refresh();
+        focusCurrentScreen();
+    }
+
+    function focusCurrentScreen() {
+        if (screen === "movies")
+            movieList.forceActiveFocus();
+        else
+            home.forceActiveFocus();
+    }
+
+    Connections {
+        target: window.playback
+        function onActiveChanged() {
+            if (!window.playback.active)
+                window.focusCurrentScreen();
+        }
+    }
+
+    // Accueil provisoire, en attendant l'écran d'accueil complet. Retour quitte l'application.
     FocusScope {
         id: home
         objectName: "home"
         anchors.fill: parent
-        visible: !window.playback.active
+        visible: window.screen === "home" && !window.playback.active
         focus: true
-
-        onVisibleChanged: if (visible) home.forceActiveFocus()
 
         Accessible.role: Accessible.Pane
         Accessible.name: "Accueil MediaMix"
@@ -36,7 +59,7 @@ Window {
 
         Column {
             anchors.centerIn: parent
-            spacing: 32
+            spacing: 48
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -47,19 +70,30 @@ Window {
                 Accessible.role: Accessible.Heading
                 Accessible.name: text
             }
-            Text {
+            ControlButton {
+                id: moviesButton
+                objectName: "moviesButton"
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "La médiathèque arrive bientôt."
-                color: "#e6e6e6"
-                font.pixelSize: 40
+                label: "Films"
+                focus: true
+                onActivated: window.showScreen("movies")
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Appuyez sur Retour pour quitter."
                 color: "#ffcc33"
-                font.pixelSize: 40
+                font.pixelSize: 34
             }
         }
+    }
+
+    MovieListScreen {
+        id: movieList
+        objectName: "movieList"
+        anchors.fill: parent
+        visible: window.screen === "movies" && !window.playback.active
+        library: window.library
+        onBack: window.showScreen("home")
     }
 
     PlaybackScreen {

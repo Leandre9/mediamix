@@ -10,6 +10,8 @@ from PySide6.QtQuick import QQuickWindow
 
 from mediacenter.player import MpvPlayer, Player
 from mediacenter.player.video_item import MpvVideoItem
+from mediacenter.services.movies import MovieService
+from mediacenter.ui.movies import MovieLibraryController, Scheduler
 from mediacenter.ui.playback import PlaybackController
 
 MAIN_QML = Path(__file__).parent / "qml" / "main.qml"
@@ -23,13 +25,24 @@ class MainWindow:
     affiche un message d'erreur.
     """
 
-    def __init__(self, player: Player | None = None) -> None:
+    def __init__(
+        self,
+        player: Player | None = None,
+        movies: MovieService | None = None,
+        schedule: Scheduler | None = None,
+    ) -> None:
         self.player = player
         self.playback = PlaybackController(player)
+        if schedule is None:
+            self.library = MovieLibraryController(movies, self.playback)
+        else:
+            self.library = MovieLibraryController(movies, self.playback, schedule)
         video_enabled = isinstance(player, MpvPlayer)
 
         self.engine = QQmlApplicationEngine()
-        self.engine.setInitialProperties({"playback": self.playback, "videoEnabled": video_enabled})
+        self.engine.setInitialProperties(
+            {"playback": self.playback, "library": self.library, "videoEnabled": video_enabled}
+        )
         self.engine.load(QUrl.fromLocalFile(str(MAIN_QML)))
         roots = self.engine.rootObjects()
         if not roots or not isinstance(roots[0], QQuickWindow):
