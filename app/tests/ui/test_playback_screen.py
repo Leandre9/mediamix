@@ -125,3 +125,18 @@ def test_error_is_shown_and_back_leaves(
     assert item(main_window, "errorPanel").isVisible()
     press(qtbot, main_window, Qt.Key.Key_Escape)
     assert not main_window.playback.active
+
+
+def test_home_shown_after_playback_and_back_quits(
+    qtbot: QtBot, main_window: MainWindow, player: FakePlayer
+) -> None:
+    assert item(main_window, "home").isVisible()
+    start(qtbot, main_window, player)
+    assert not item(main_window, "home").isVisible()
+
+    player.simulate_end()
+    qtbot.waitUntil(lambda: item(main_window, "home").isVisible())
+    assert item(main_window, "home").hasActiveFocus()
+
+    with qtbot.waitSignal(main_window.engine.quit, timeout=1000):
+        press(qtbot, main_window, Qt.Key.Key_Escape)
