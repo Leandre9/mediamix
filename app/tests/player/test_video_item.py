@@ -50,9 +50,11 @@ def _opengl_available() -> bool:
 def sample_video(tmp_path: Path) -> Path:
     if shutil.which("ffmpeg") is None:
         pytest.skip("ffmpeg absent")
-    path = tmp_path / "testsrc.webm"
+    # Moitié haute rouge, moitié basse bleue : permet de vérifier le sens de l'image.
+    path = tmp_path / "red-over-blue.webm"
+    colors = "color=red:size=320x90:duration=2[top];color=blue:size=320x90:duration=2[bottom]"
     subprocess.run(
-        ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=duration=2:size=320x180"]
+        ["ffmpeg", "-loglevel", "error", "-filter_complex", f"{colors};[top][bottom]vstack"]
         + ["-c:v", "libvpx-vp9", "-deadline", "realtime", str(path)],
         check=True,
     )
@@ -84,9 +86,12 @@ def test_video_is_rendered_under_qml_overlay(qtbot: QtBot, sample_video: Path) -
         qtbot.waitUntil(lambda: (player.position or 0.0) > 0.5, timeout=10_000)
 
         image = window.grabWindow()
-        video_pixel = image.pixelColor(200, 120)
+        top_pixel = image.pixelColor(200, 40)
+        bottom_pixel = image.pixelColor(200, 140)
         overlay_pixel = image.pixelColor(10, 10)
-        assert (video_pixel.red(), video_pixel.green(), video_pixel.blue()) != (0, 0, 0)
+        # Vidéo affichée, et dans le bon sens.
+        assert top_pixel.red() > 200 and top_pixel.blue() < 60
+        assert bottom_pixel.blue() > 200 and bottom_pixel.red() < 60
         assert (overlay_pixel.red(), overlay_pixel.green(), overlay_pixel.blue()) == (255, 0, 255)
 
         with qtbot.waitSignal(player.playback_finished, timeout=10_000):

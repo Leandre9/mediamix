@@ -106,8 +106,6 @@ class MpvVideoItem(QQuickFramebufferObject):
         self._player: MpvPlayer | None = None
         # Référence Python gardée : sans elle, PySide peut détruire le renderer utilisé par Qt.
         self._renderer: _MpvRenderer | None = None
-        # Le FBO de Qt a son origine en bas à gauche, celui de libmpv en haut.
-        self.setMirrorVertically(True)
         self.frame_ready.connect(self._request_update, Qt.ConnectionType.QueuedConnection)
 
     @property
