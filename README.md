@@ -40,12 +40,15 @@ _À compléter : ouverture de la télécommande et appairage._
 
 ## Tests
 
+Depuis la racine du dépôt :
+
 ```bash
-cd app && uv run pytest
-cd remote && pnpm test
+make test
 ```
 
-_À compléter au fil du projet._
+Cette commande lance les tests de `app/` (pytest), `remote/` (vitest) et `extensions/`.
+Les appels aux API externes sont simulés (aioresponses), donc aucune connexion internet n'est nécessaire.
+On peut aussi lancer une seule partie : `make test-app`, `make test-remote`, `make test-extensions`.
 
 ## Structure du dépôt
 
