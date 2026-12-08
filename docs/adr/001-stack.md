@@ -56,7 +56,7 @@ Notation de 1 (défavorable) à 5 (favorable).
 | Accessibilité (Orca / AT-SPI) | **4** — pont AT-SPI natif de Qt, propriétés `Accessible` en QML | **4** — identique | **4** — WebKitGTK expose bien le HTML sémantique à Orca |
 | Interface 10 pieds / navigation clavier | **5** — gestion du focus fine en QML (`KeyNavigation`, `FocusScope`) | **5** — identique | 4 — faisable en HTML, à coder à la main |
 | Packaging Linux | 3 — AppImage via PyInstaller ou Flatpak : faisable, mais paquet volumineux | **4** — linuxdeploy + plugin Qt pour l'AppImage | **4** — le bundler Tauri produit .deb et AppImage |
-| Tests et mocks | **5** — pytest, pytest-qt, respx / unittest.mock | 3 — Qt Test / GoogleTest, mocks plus verbeux | 4 — `cargo test`, bons outils |
+| Tests et mocks | **5** — pytest, pytest-qt, aioresponses / unittest.mock | 3 — Qt Test / GoogleTest, mocks plus verbeux | 4 — `cargo test`, bons outils |
 | Extensions en processus séparé | **5** — `subprocess` + JSON-RPC sur stdio, extensions en Python faciles à écrire pour un tiers | 3 — faisable, mais le guide développeur imposerait du C++ ou un second langage | 3 — faisable, extensions dans un autre langage |
 | Serveur HTTP/WebSocket | **5** — aiohttp / FastAPI, très simple | 3 — Qt HttpServer, plus bas niveau | 4 — axum, solide |
 | Vitesse de développement (calendrier serré) | **5** | 2 | 1 |
@@ -79,7 +79,7 @@ Nous retenons l'**option A : Python + Qt 6 (PySide6 / QML) + libmpv**.
 | Extensions | Processus séparés, protocole JSON-RPC sur stdio, SDK Python |
 | Identifiants SMB | Trousseau système (Secret Service / libsecret) via `keyring` |
 | Accès SMB | `smbprotocol` / `smbclient` (Python), serveur Samba sous Docker pour la démo |
-| Tests | pytest, pytest-qt, respx (mocks HTTP), Vitest pour la télécommande |
+| Tests | pytest, pytest-qt, aioresponses (mocks HTTP du client aiohttp), Vitest pour la télécommande |
 | Qualité | Ruff (lint + format), mypy, pre-commit ; ESLint + Prettier côté télécommande |
 | Dépendances | uv (`uv.lock`) ; pnpm (`pnpm-lock.yaml`) pour la télécommande |
 | Packaging | AppImage produite par GitHub Actions |
