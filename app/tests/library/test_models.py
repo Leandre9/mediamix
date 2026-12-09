@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from mediacenter.library.models import (
     Album,
     Artist,
+    ContentType,
     Episode,
     Media,
     MediaKind,
@@ -21,7 +22,7 @@ from mediacenter.library.models import (
 
 
 def make_source(session: Session, uri: str = "/srv/media") -> Source:
-    source = Source(name="Films", kind=SourceKind.LOCAL, uri=uri)
+    source = Source(name="Films", kind=SourceKind.LOCAL, content_type=ContentType.MOVIES, uri=uri)
     session.add(source)
     session.flush()
     return source

@@ -50,6 +50,14 @@ class SourceKind(StrEnum):
     SMB = "smb"
 
 
+class ContentType(StrEnum):
+    """Type de contenu d'une source : détermine comment ses fichiers sont reconnus."""
+
+    MOVIES = "movies"
+    SHOWS = "shows"
+    MUSIC = "music"
+
+
 class MediaKind(StrEnum):
     """Nature d'un fichier de la médiathèque."""
 
@@ -83,6 +91,9 @@ class Source(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
     kind: Mapped[SourceKind] = mapped_column(_enum(SourceKind))
+    content_type: Mapped[ContentType] = mapped_column(
+        _enum(ContentType), server_default=ContentType.MOVIES.value
+    )
     uri: Mapped[str] = mapped_column(String(1024), unique=True)
     # Clé dans le trousseau système : les identifiants ne sont jamais stockés en base.
     credential_ref: Mapped[str | None] = mapped_column(String(255))

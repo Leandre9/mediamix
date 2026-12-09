@@ -7,7 +7,15 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from mediacenter.library import create_session_factory, open_database
-from mediacenter.library.models import Media, MediaKind, MediaStatus, Movie, Source, SourceKind
+from mediacenter.library.models import (
+    ContentType,
+    Media,
+    MediaKind,
+    MediaStatus,
+    Movie,
+    Source,
+    SourceKind,
+)
 from mediacenter.services.movies import MovieService, list_movies, media_uri
 
 
@@ -33,9 +41,22 @@ def add_movie(
 @pytest.fixture
 def populated(engine: Engine) -> Engine:
     with create_session_factory(engine)() as session:
-        local = Source(name="Films", kind=SourceKind.LOCAL, uri="/srv/films")
-        nas = Source(name="NAS", kind=SourceKind.SMB, uri="smb://nas/videos/")
-        off = Source(name="Ancien disque", kind=SourceKind.LOCAL, uri="/mnt/old", enabled=False)
+        local = Source(
+            name="Films", kind=SourceKind.LOCAL, content_type=ContentType.MOVIES, uri="/srv/films"
+        )
+        nas = Source(
+            name="NAS",
+            kind=SourceKind.SMB,
+            content_type=ContentType.MOVIES,
+            uri="smb://nas/videos/",
+        )
+        off = Source(
+            name="Ancien disque",
+            kind=SourceKind.LOCAL,
+            content_type=ContentType.MOVIES,
+            uri="/mnt/old",
+            enabled=False,
+        )
         add_movie(session, local, "Sintel (2010).mkv", "Sintel", 2010)
         add_movie(session, local, "big_buck_bunny.mp4", "Big Buck Bunny", 2008)
         add_movie(session, nas, "Tears of Steel/tos 1080p.mkv", "Tears of Steel", 2012)

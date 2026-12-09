@@ -48,6 +48,26 @@ def test_downgrade_then_upgrade(engine: Engine) -> None:
     assert EXPECTED_TABLES <= set(inspect(engine).get_table_names())
 
 
+def test_existing_sources_become_movies_after_0002(tmp_path: Path) -> None:
+    engine = create_db_engine(tmp_path / "library.db")
+    try:
+        config = alembic_config(engine)
+        command.upgrade(config, "0001")
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "INSERT INTO source (name, kind, uri, enabled, created_at) "
+                "VALUES ('Films', 'local', '/srv/media', 1, '2026-01-01 00:00:00')"
+            )
+
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            content_type = connection.exec_driver_sql("SELECT content_type FROM source").scalar()
+        assert content_type == "movies"
+    finally:
+        engine.dispose()
+
+
 def test_open_database_creates_missing_parent_folders(tmp_path: Path) -> None:
     path = tmp_path / "nested" / "dir" / "library.db"
     engine = open_database(path)
