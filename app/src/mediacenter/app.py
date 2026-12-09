@@ -10,8 +10,9 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
 from qasync import QEventLoop
 
-from mediacenter.library import open_database
+from mediacenter.library import create_session_factory, open_database
 from mediacenter.player import MpvPlayer
+from mediacenter.services.movies import MovieService
 from mediacenter.ui import MainWindow
 
 log = logging.getLogger(__name__)
@@ -54,7 +55,7 @@ def main() -> None:
     app.aboutToQuit.connect(quit_event.set)
 
     player = create_player()
-    window = MainWindow(player)
+    window = MainWindow(player, MovieService(create_session_factory(engine)))
     window.show()
     if args.play is not None:
         window.play(args.play.resolve().as_uri(), args.play.stem)
