@@ -16,6 +16,9 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Interface de lecture `Player`, implémentation libmpv (`MpvPlayer`) et affichage de la vidéo dans la scène QML (`MpvVideoItem`)
 - Écran de lecture vidéo plein écran, avec bandeau de contrôle pilotable au clavier (`--play FICHIER` pour l'ouvrir directement)
 - Écran « Films » : grille des films de la médiathèque, pilotable au clavier, qui lance la lecture
+- Scan des sources locales : les fichiers vidéo et audio sont parcourus récursivement et enregistrés avec leur chemin, leur taille et leur date de modification ; une source inaccessible garde ses médias
+- Bus d'événements, avec la progression du scan (`ScanStarted`, `ScanProgress`, `ScanFinished`, `ScanFailed`)
+- Documentation technique de la médiathèque (scan des sources)
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine
