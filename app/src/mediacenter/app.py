@@ -13,6 +13,7 @@ from qasync import QEventLoop
 from mediacenter.library import create_session_factory, open_database
 from mediacenter.player import MpvPlayer
 from mediacenter.services.movies import MovieService
+from mediacenter.services.progress import ProgressService
 from mediacenter.ui import MainWindow
 
 log = logging.getLogger(__name__)
@@ -55,7 +56,10 @@ def main() -> None:
     app.aboutToQuit.connect(quit_event.set)
 
     player = create_player()
-    window = MainWindow(player, MovieService(create_session_factory(engine)))
+    session_factory = create_session_factory(engine)
+    window = MainWindow(
+        player, MovieService(session_factory), progress=ProgressService(session_factory)
+    )
     window.show()
     if args.play is not None:
         window.play(args.play.resolve().as_uri(), args.play.stem)

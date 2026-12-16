@@ -68,6 +68,7 @@ FocusScope {
             required property string year
             required property string poster
             required property string accessibleName
+            required property string resume
 
             readonly property bool selected: GridView.isCurrentItem && grid.activeFocus
 
@@ -133,6 +134,14 @@ FocusScope {
                 Text {
                     text: card.year
                     color: "#e6e6e6"
+                    font.pixelSize: 26
+                }
+                // Film entamé : Entrée le reprend là où il avait été arrêté.
+                Text {
+                    objectName: "resumeHint"
+                    visible: card.resume !== ""
+                    text: "▶ " + card.resume
+                    color: "#ffd166"
                     font.pixelSize: 26
                 }
             }

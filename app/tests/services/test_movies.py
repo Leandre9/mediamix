@@ -16,6 +16,7 @@ from mediacenter.library.models import (
     Source,
     SourceKind,
 )
+from mediacenter.library.progress import save_position
 from mediacenter.services.movies import MovieService, list_movies, media_uri
 
 
@@ -93,3 +94,19 @@ def test_service_runs_query(populated: Engine) -> None:
     service = MovieService(create_session_factory(populated))
     movies = asyncio.run(service.list_movies())
     assert len(movies) == 3
+
+
+def test_list_movies_gives_resume_position_and_watched(populated: Engine) -> None:
+    factory = create_session_factory(populated)
+    with factory() as session:
+        movies = {m.title: m for m in list_movies(session)}
+        save_position(session, movies["Sintel"].media_id, 312.0, 888.0)
+        save_position(session, movies["Big Buck Bunny"].media_id, 590.0, 600.0)
+        session.commit()
+
+    with factory() as session:
+        movies = {m.title: m for m in list_movies(session)}
+
+    assert (movies["Sintel"].resume_s, movies["Sintel"].watched) == (312.0, False)
+    assert (movies["Big Buck Bunny"].resume_s, movies["Big Buck Bunny"].watched) == (None, True)
+    assert movies["Tears of Steel"].resume_s is None

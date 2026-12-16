@@ -19,6 +19,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Scan des sources locales : les fichiers vidéo et audio sont parcourus récursivement et enregistrés avec leur chemin, leur taille et leur date de modification ; une source inaccessible garde ses médias
 - Bus d'événements, avec la progression du scan (`ScanStarted`, `ScanProgress`, `ScanFinished`, `ScanFailed`)
 - Documentation technique de la médiathèque (scan des sources)
+- Reprise de lecture : la position est sauvegardée toutes les 10 s, à l'arrêt et en fin de média ; un film entamé affiche « Reprendre à … » et repart à cette position ; un média lu au-delà de 90 % est marqué « vu »
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine
