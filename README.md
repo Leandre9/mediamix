@@ -69,18 +69,25 @@ On peut aussi lancer une seule partie : `make test-app`, `make test-remote`, `ma
   - [ADR 005 — Accès aux données de la médiathèque](docs/adr/005-acces-donnees.md)
 - [Modèle de données](docs/technique/modele-donnees.md)
 - [Paquet Linux (AppImage)](docs/technique/packaging.md)
+- [Médiathèque : scan des sources](docs/technique/mediatheque.md)
 - Guide de développement d'extensions : _à venir_
 
 ## Usage de l'IA
 
 | Outil | Utilisé pour | Exemples |
 |---|---|---|
-| Claude Code (Anthropic) | docs | relecture et rédaction des ADR, descriptions de PR, README |
-| Claude Code (Anthropic) | code | _à compléter_ |
-| _à compléter_ | tests | _à compléter_ |
+| Claude Code (Anthropic) | docs | relecture et rédaction des ADR, descriptions de PR, README ; rédaction de la documentation technique de la médiathèque (`docs/technique/mediatheque.md`) |
+| Claude Code (Anthropic) | code | scan des sources (`library/scanner.py`), bus d'événements (`events.py`), méthodes de scan du `LibraryService` (#34) |
+| Claude Code (Anthropic) | tests | tests du scan et du bus d'événements (`tests/library/test_scanner.py`, `tests/test_events.py`, tests de scan dans `tests/library/test_library_service.py`) |
 | _à compléter_ | visuels | logo, icônes, maquettes : _à compléter_ |
 
-Chaque contenu produit avec l'aide d'une IA est relu et validé par un membre de l'équipe avant le merge.
+### Règles suivies
+
+- **Relecture :** chaque contenu produit avec l'aide d'une IA est relu et validé par un membre de l'équipe dans une pull request avant le merge, comme le reste du code.
+- **Mêmes exigences :** le code généré passe les mêmes vérifications (lint, formatage, mypy strict, tests, CI).
+- **Responsabilité :** l'équipe reste responsable de tout ce qu'elle livre, et chaque membre doit pouvoir expliquer n'importe quelle partie du code.
+- **Traçabilité :** les commits réalisés avec un assistant portent la mention `Co-Authored-By` de l'outil, visible dans l'historique Git.
+- **Licences :** aucun contenu généré n'imite une marque existante, et les images ou textes repris respectent leur licence.
 
 ## Équipe
 

@@ -37,3 +37,27 @@ class SourceNotFoundError(LibraryError):
     def __init__(self, source_id: int) -> None:
         super().__init__(f"Aucune source avec l'identifiant {source_id}.")
         self.source_id = source_id
+
+
+class SourceUnavailableError(LibraryError):
+    """Le dossier d'une source est introuvable ou illisible au moment du scan.
+
+    Les médias déjà connus sont conservés tels quels : la médiathèque reste consultable.
+    """
+
+    def __init__(self, name: str, uri: str) -> None:
+        super().__init__(
+            f"La source « {name} » est inaccessible ({uri}). Vérifiez que le dossier existe "
+            "et que le disque ou le partage est bien connecté : les médias déjà connus "
+            "restent disponibles."
+        )
+        self.name = name
+        self.uri = uri
+
+
+class UnsupportedSourceKindError(LibraryError):
+    """Le scan ne sait pas encore lire ce type de source."""
+
+    def __init__(self, kind: str) -> None:
+        super().__init__(f"Le scan des sources de type « {kind} » n'est pas encore disponible.")
+        self.kind = kind
