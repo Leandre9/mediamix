@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtGui import QGuiApplication
@@ -11,7 +12,10 @@ from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
 from qasync import QEventLoop
 
 from mediacenter.library import create_session_factory, open_database
+from mediacenter.library.errors import LibraryError, SourceAlreadyExistsError
+from mediacenter.library.models import ContentType
 from mediacenter.player import MpvPlayer
+from mediacenter.services import LibraryService
 from mediacenter.services.movies import MovieService
 from mediacenter.services.progress import ProgressService
 from mediacenter.ui import MainWindow
@@ -27,8 +31,67 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         type=Path,
         help="ouvre directement l'écran de lecture sur ce fichier vidéo",
     )
+    for content_type, flag, label in (
+        (ContentType.MOVIES, "--add-movies", "films"),
+        (ContentType.SHOWS, "--add-shows", "séries"),
+        (ContentType.MUSIC, "--add-music", "musique"),
+    ):
+        parser.add_argument(
+            flag,
+            metavar="DOSSIER",
+            type=Path,
+            action="append",
+            default=[],
+            dest=f"add_{content_type.value}",
+            help=f"ajoute ce dossier comme source de {label} (option répétable)",
+        )
+    parser.add_argument(
+        "--scan",
+        action="store_true",
+        help="scanne toutes les sources au démarrage, puis recharge la médiathèque",
+    )
     args, _qt_args = parser.parse_known_args(argv)
     return args
+
+
+def sources_to_add(args: argparse.Namespace) -> list[tuple[Path, ContentType]]:
+    """Dossiers demandés en ligne de commande, avec leur type de contenu."""
+    return [
+        (folder, content_type)
+        for content_type in ContentType
+        for folder in getattr(args, f"add_{content_type.value}")
+    ]
+
+
+async def prepare_library(
+    library: LibraryService,
+    sources: list[tuple[Path, ContentType]],
+    scan: bool,
+    on_ready: Callable[[], None],
+) -> None:
+    """Ajoute les sources demandées et lance le scan, hors du thread principal.
+
+    Une source déjà connue est ignorée ; une source inaccessible est journalisée sans
+    empêcher le scan des autres. ``on_ready`` est appelée à la fin, pour recharger
+    l'interface.
+    """
+    for folder, content_type in sources:
+        try:
+            await library.add_source(folder, content_type)
+        except SourceAlreadyExistsError:
+            log.info("Source déjà présente : %s", folder)
+        except LibraryError as error:
+            log.error("%s", error)
+    if scan or sources:
+        summary = await library.scan_all()
+        for failure in summary.errors:
+            log.error("%s", failure)
+        log.info(
+            "Scan terminé : %d médias ajoutés, %d reconnus",
+            sum(len(report.added) for report in summary.reports),
+            sum(report.identified for report in summary.reports),
+        )
+    on_ready()
 
 
 def create_player() -> MpvPlayer | None:
@@ -55,8 +118,8 @@ def main() -> None:
     quit_event = asyncio.Event()
     app.aboutToQuit.connect(quit_event.set)
 
-    player = create_player()
     session_factory = create_session_factory(engine)
+    player = create_player()
     window = MainWindow(
         player, MovieService(session_factory), progress=ProgressService(session_factory)
     )
@@ -65,6 +128,10 @@ def main() -> None:
         window.play(args.play.resolve().as_uri(), args.play.stem)
 
     with loop:
+        sources = sources_to_add(args)
+        if sources or args.scan:
+            library = LibraryService(session_factory)
+            loop.create_task(prepare_library(library, sources, args.scan, window.library.refresh))
         loop.run_until_complete(quit_event.wait())
 
     # Ordre imposé par libmpv : la scène (et son contexte de rendu) avant le lecteur.

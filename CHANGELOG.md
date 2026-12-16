@@ -16,10 +16,12 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Interface de lecture `Player`, implémentation libmpv (`MpvPlayer`) et affichage de la vidéo dans la scène QML (`MpvVideoItem`)
 - Écran de lecture vidéo plein écran, avec bandeau de contrôle pilotable au clavier (`--play FICHIER` pour l'ouvrir directement)
 - Écran « Films » : grille des films de la médiathèque, pilotable au clavier, qui lance la lecture
+- AppImage x86_64 construite par la CI à chaque merge sur `main` (Python, PySide6 et libmpv embarqués, avec leurs licences) et script `scripts/build-appimage.sh`
 - Scan des sources locales : les fichiers vidéo et audio sont parcourus récursivement et enregistrés avec leur chemin, leur taille et leur date de modification ; une source inaccessible garde ses médias
 - Bus d'événements, avec la progression du scan (`ScanStarted`, `ScanProgress`, `ScanFinished`, `ScanFailed`)
 - Documentation technique de la médiathèque (scan des sources)
 - Reprise de lecture : la position est sauvegardée toutes les 10 s, à l'arrêt et en fin de média ; un film entamé affiche « Reprendre à … » et repart à cette position ; un média lu au-delà de 90 % est marqué « vu »
+- Reconnaissance des noms de fichiers vidéo (titre, année, saison, épisode, tags de release retirés) : le scan crée les films et les épisodes ; options `--add-movies`, `--add-shows`, `--add-music` et `--scan` au démarrage
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine

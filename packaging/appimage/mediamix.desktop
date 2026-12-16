@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MediaMix
+Comment=Media center de salon piloté depuis un smartphone
+Exec=mediacenter
+Icon=mediamix
+Terminal=false
+Categories=AudioVideo;Video;Player;

@@ -6,7 +6,9 @@ l'état du lecteur n'est donc modifié, et les signaux publics émis, que sur le
 principal.
 """
 
+import ctypes.util
 import locale
+import os
 from collections.abc import Callable
 from typing import Any
 
@@ -21,10 +23,39 @@ END_FILE_REASON_ERROR = 4
 
 OBSERVED_PROPERTIES = ("time-pos", "duration", "pause", "volume")
 
+# Chemin explicite de libmpv, utilisé par l'AppImage qui embarque sa propre copie.
+LIBMPV_ENV = "MEDIAMIX_LIBMPV"
+
+
+def import_mpv() -> Any:
+    """Importe ``python-mpv``, en chargeant libmpv depuis ``$MEDIAMIX_LIBMPV`` si défini.
+
+    ``python-mpv`` cherche libmpv avec ``ctypes.util.find_library``, qui ne regarde que
+    les bibliothèques du système : une libmpv embarquée n'y figure pas. Pendant l'import
+    seulement, la recherche de « mpv » renvoie donc le chemin donné.
+    """
+    libmpv = os.environ.get(LIBMPV_ENV)
+    if not libmpv:
+        import mpv  # import tardif : charge libmpv, absente des environnements de test
+
+        return mpv
+
+    original = ctypes.util.find_library
+
+    def find_library(name: str) -> str | None:
+        return libmpv if name == "mpv" else original(name)
+
+    ctypes.util.find_library = find_library
+    try:
+        import mpv
+    finally:
+        ctypes.util.find_library = original
+    return mpv
+
 
 def create_mpv() -> Any:
     """Crée une instance libmpv configurée pour un rendu dans la scène QML."""
-    import mpv  # import tardif : charge libmpv, absente des environnements de test
+    mpv = import_mpv()
 
     # libmpv exige LC_NUMERIC=C ; Qt peut l'avoir modifié à la création de l'application.
     locale.setlocale(locale.LC_NUMERIC, "C")
