@@ -8,20 +8,25 @@ principal.
 
 import ctypes.util
 import locale
+import logging
 import os
 from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtCore import QObject, Qt, Signal, Slot
 
-from mediacenter.player.base import PlaybackState, Player, clamp_volume
+from mediacenter.player.base import PlaybackState, Player, Track, TrackKind, clamp_volume
+from mediacenter.player.subtitles import find_external_subtitles, subtitle_language
+
+logger = logging.getLogger(__name__)
 
 # Valeurs de l'API client de mpv (client.h), stables entre versions.
 END_FILE_EVENT_ID = 7
+FILE_LOADED_EVENT_ID = 8
 END_FILE_REASON_EOF = 0
 END_FILE_REASON_ERROR = 4
 
-OBSERVED_PROPERTIES = ("time-pos", "duration", "pause", "volume")
+OBSERVED_PROPERTIES = ("time-pos", "duration", "pause", "volume", "track-list")
 
 # Chemin explicite de libmpv, utilisé par l'AppImage qui embarque sa propre copie.
 LIBMPV_ENV = "MEDIAMIX_LIBMPV"
@@ -68,6 +73,7 @@ def create_mpv() -> Any:
         osc=False,
         ytdl=False,
         hwdec="auto-safe",
+        sub_auto="no",  # les .srt voisins sont chargés par MpvPlayer (voir subtitles.py)
     )
 
 
@@ -77,6 +83,7 @@ class MpvPlayer(Player):
     # Signaux internes émis depuis le thread de libmpv.
     _mpv_property = Signal(str, object)
     _mpv_end_file = Signal(int, int)
+    _mpv_file_loaded = Signal()
 
     def __init__(
         self, parent: QObject | None = None, mpv_factory: Callable[[], Any] = create_mpv
@@ -90,6 +97,7 @@ class MpvPlayer(Player):
         queued = Qt.ConnectionType.QueuedConnection
         self._mpv_property.connect(self._on_mpv_property, queued)
         self._mpv_end_file.connect(self._on_mpv_end_file, queued)
+        self._mpv_file_loaded.connect(self._on_mpv_file_loaded, queued)
         for name in OBSERVED_PROPERTIES:
             self._mpv.observe_property(name, self._forward_property)
         self._mpv.register_event_callback(self._forward_event)
@@ -167,6 +175,8 @@ class MpvPlayer(Player):
         if event.event_id.value == END_FILE_EVENT_ID:
             data = event.data
             self._mpv_end_file.emit(int(data.reason), int(data.error))
+        elif event.event_id.value == FILE_LOADED_EVENT_ID:
+            self._mpv_file_loaded.emit()
 
     # --- Thread principal ------------------------------------------------------------------
 
@@ -174,6 +184,9 @@ class MpvPlayer(Player):
     def _on_mpv_property(self, name: str, value: object) -> None:
         if name == "volume" and isinstance(value, int | float):
             self._set_volume(round(value))
+            return
+        if name == "track-list":
+            self._set_tracks(() if self.state is PlaybackState.STOPPED else parse_track_list(value))
             return
         # Après un arrêt, des valeurs de l'ancien média peuvent encore arriver : on les ignore.
         if self.state is PlaybackState.STOPPED:
@@ -195,3 +208,76 @@ class MpvPlayer(Player):
         elif reason == END_FILE_REASON_ERROR:
             self._set_state(PlaybackState.STOPPED)
             self.error_occurred.emit(f"Lecture impossible (code libmpv {error})")
+
+    # --- Pistes audio et sous-titres -------------------------------------------------------
+
+    def select_audio_track(self, track_id: int) -> None:
+        if any(track.id == track_id for track in self.audio_tracks):
+            self._mpv.aid = track_id
+
+    def select_subtitle_track(self, track_id: int | None) -> None:
+        if track_id is None:
+            self._mpv.sid = "no"
+        elif any(track.id == track_id for track in self.subtitle_tracks):
+            self._mpv.sid = track_id
+
+    def add_subtitle_file(self, path: str) -> None:
+        if self.state is not PlaybackState.STOPPED:
+            self._add_subtitle(path, select=True)
+
+    def _add_subtitle(self, path: str, select: bool, language: str | None = None) -> None:
+        # Commande asynchrone : libmpv lit le fichier sans bloquer le thread principal. La
+        # nouvelle piste arrive ensuite par l'observation de « track-list ».
+        def done(error: object, _result: object) -> None:
+            if error:
+                logger.warning("Sous-titres illisibles : %s (%s)", path, error)
+
+        # Titre vide : le nom du fichier n'est pas affiché comme titre de la piste.
+        flags = "select" if select else "auto"
+        self._mpv.command_async("sub-add", path, flags, "", language or "", callback=done)
+
+    @Slot()
+    def _on_mpv_file_loaded(self) -> None:
+        if self.state is PlaybackState.STOPPED:
+            return
+        uri = self._mpv.path
+        if not isinstance(uri, str):
+            return
+        # Le premier fichier (nom exact de la vidéo) est affiché : s'il a été déposé à côté
+        # du film, c'est qu'on veut ces sous-titres.
+        for index, path in enumerate(find_external_subtitles(uri)):
+            self._add_subtitle(path, select=index == 0, language=subtitle_language(path, uri))
+
+
+def parse_track_list(value: object) -> list[Track]:
+    """Convertit la propriété ``track-list`` de libmpv en pistes audio et sous-titres.
+
+    Les pistes vidéo et les entrées mal formées sont ignorées.
+    """
+    if not isinstance(value, list):
+        return []
+    kinds = {"audio": TrackKind.AUDIO, "sub": TrackKind.SUBTITLE}
+    tracks = []
+    for entry in value:
+        if not isinstance(entry, dict):
+            continue
+        kind = kinds.get(entry.get("type", ""))
+        track_id = entry.get("id")
+        if kind is None or not isinstance(track_id, int):
+            continue
+        tracks.append(
+            Track(
+                id=track_id,
+                kind=kind,
+                language=_text(entry.get("lang")),
+                title=_text(entry.get("title")),
+                codec=_text(entry.get("codec")),
+                selected=entry.get("selected") is True,
+                external=entry.get("external") is True,
+            )
+        )
+    return tracks
+
+
+def _text(value: object) -> str | None:
+    return value if isinstance(value, str) and value else None

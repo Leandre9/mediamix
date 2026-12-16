@@ -1,8 +1,10 @@
 """Faux lecteur, sans moteur multimédia : pour les tests et le développement de l'interface."""
 
+from dataclasses import replace
+
 from PySide6.QtCore import QObject
 
-from mediacenter.player.base import PlaybackState, Player, clamp_volume
+from mediacenter.player.base import PlaybackState, Player, Track, TrackKind, clamp_volume
 
 
 class FakePlayer(Player):
@@ -62,3 +64,35 @@ class FakePlayer(Player):
         self.uri = None
         self._set_state(PlaybackState.STOPPED)
         self.error_occurred.emit(message)
+
+    # --- Pistes audio et sous-titres -------------------------------------------------------
+
+    def select_audio_track(self, track_id: int) -> None:
+        self.calls.append("select_audio_track")
+        self._select(TrackKind.AUDIO, track_id)
+
+    def select_subtitle_track(self, track_id: int | None) -> None:
+        self.calls.append("select_subtitle_track")
+        self._select(TrackKind.SUBTITLE, track_id)
+
+    def add_subtitle_file(self, path: str) -> None:
+        self.calls.append("add_subtitle_file")
+        if self.state is PlaybackState.STOPPED:
+            return
+        new_id = max((t.id for t in self.subtitle_tracks), default=0) + 1
+        self._set_tracks(
+            [*self._tracks, Track(new_id, TrackKind.SUBTITLE, title=path, external=True)]
+        )
+        self._select(TrackKind.SUBTITLE, new_id)
+
+    def simulate_tracks(self, tracks: list[Track]) -> None:
+        """Simule les pistes du média chargé."""
+        self._set_tracks(tracks)
+
+    def _select(self, kind: TrackKind, track_id: int | None) -> None:
+        tracks = [t for t in self._tracks if t.kind is kind]
+        if track_id is not None and all(t.id != track_id for t in tracks):
+            return
+        self._set_tracks(
+            replace(t, selected=t.id == track_id) if t.kind is kind else t for t in self._tracks
+        )
