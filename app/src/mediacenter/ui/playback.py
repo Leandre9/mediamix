@@ -13,6 +13,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from mediacenter.player import PlaybackState, Player
 from mediacenter.services.progress import ProgressService
+from mediacenter.ui.tracks import SUBTITLES_OFF_ID, subtitle_choices, track_choices
 
 log = logging.getLogger(__name__)
 
@@ -76,6 +77,7 @@ class PlaybackController(QObject):
             player.duration_changed.connect(self._on_duration)
             player.playback_finished.connect(self._on_finished)
             player.error_occurred.connect(self._on_error)
+            player.tracks_changed.connect(self.tracksChanged)
 
     @property
     def player(self) -> Player | None:
@@ -213,3 +215,27 @@ class PlaybackController(QObject):
     def _on_error(self, message: str) -> None:
         # L'écran reste ouvert pour que le message soit lu ; Retour le ferme.
         self._set_error(f"Lecture impossible : {message}")
+
+    # --- Pistes audio et sous-titres -------------------------------------------------------
+
+    tracksChanged = Signal()  # noqa: N815
+
+    @Slot(int)
+    def selectAudioTrack(self, track_id: int) -> None:  # noqa: N802
+        if self._player is not None:
+            self._player.select_audio_track(track_id)
+
+    @Slot(int)
+    def selectSubtitleTrack(self, track_id: int) -> None:  # noqa: N802
+        """Affiche le sous-titre ``track_id`` ; ``SUBTITLES_OFF_ID`` masque les sous-titres."""
+        if self._player is not None:
+            self._player.select_subtitle_track(None if track_id == SUBTITLES_OFF_ID else track_id)
+
+    def _get_audio_tracks(self) -> list[dict[str, Any]]:
+        return track_choices(self._player.audio_tracks) if self._player else []
+
+    def _get_subtitle_tracks(self) -> list[dict[str, Any]]:
+        return subtitle_choices(self._player.subtitle_tracks if self._player else [])
+
+    audioTracks = Property(list, _get_audio_tracks, notify=tracksChanged)  # noqa: N815
+    subtitleTracks = Property(list, _get_subtitle_tracks, notify=tracksChanged)  # noqa: N815

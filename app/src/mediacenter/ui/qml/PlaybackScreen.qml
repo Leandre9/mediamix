@@ -69,7 +69,7 @@ FocusScope {
         id: hideTimer
         interval: 5000
         onTriggered: {
-            if (!screen.playback.paused && screen.playback.errorMessage === "")
+            if (!screen.playback.paused && screen.playback.errorMessage === "" && !trackMenu.visible)
                 screen.hideControls();
         }
     }
@@ -206,20 +206,43 @@ FocusScope {
                     objectName: "seekForwardButton"
                     label: "Avancer de " + screen.seekForwardSeconds + " s"
                     KeyNavigation.left: playPauseButton
+                    KeyNavigation.right: audioButton
                     onActivated: screen.playback.seekBy(screen.seekForwardSeconds)
                 }
-                // Choix des pistes audio et des sous-titres : prévu avec #43.
                 ControlButton {
+                    id: audioButton
+                    objectName: "audioTracksButton"
                     label: "Pistes audio"
-                    enabled: false
-                    Accessible.description: "Indisponible pour le moment"
+                    KeyNavigation.left: forwardButton
+                    KeyNavigation.right: subtitlesButton
+                    onActivated: trackMenu.openFor("audio", audioButton)
                 }
                 ControlButton {
+                    id: subtitlesButton
+                    objectName: "subtitlesButton"
                     label: "Sous-titres"
-                    enabled: false
-                    Accessible.description: "Indisponible pour le moment"
+                    KeyNavigation.left: audioButton
+                    onActivated: trackMenu.openFor("subtitles", subtitlesButton)
                 }
             }
+        }
+    }
+
+    // Choix de la piste audio ou des sous-titres, ouvert depuis le bandeau.
+    TrackMenu {
+        id: trackMenu
+        objectName: "trackMenu"
+        property string kind: "audio"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: controls.top
+        title: kind === "audio" ? "Pistes audio" : "Sous-titres"
+        tracks: kind === "audio" ? screen.playback.audioTracks : screen.playback.subtitleTracks
+        onChosen: (trackId) => kind === "audio" ? screen.playback.selectAudioTrack(trackId)
+                                                : screen.playback.selectSubtitleTrack(trackId)
+
+        function openFor(newKind, opener) {
+            kind = newKind;
+            open(opener);
         }
     }
 
