@@ -1,6 +1,6 @@
 # MediaMix
 
-![CI](https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Leandre9/mediamix/actions/workflows/ci.yml/badge.svg)
 
 MediaMix est un media center de salon pour Linux. Il rassemble vos films, séries et musiques, qu'ils soient sur la machine ou sur un partage réseau, dans une interface pensée pour la télévision. On le pilote depuis le navigateur de son smartphone, sans application à installer.
 
@@ -24,8 +24,8 @@ MediaMix est un media center de salon pour Linux. Il rassemble vos films, série
 ## Installation
 
 ```bash
-git clone https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25.git
-cd G-PRO-500-PAR-5-1-professionalwork-25
+git clone https://github.com/Leandre9/mediamix.git
+cd mediamix
 cd app && uv sync && cd ..
 cd remote && pnpm install --frozen-lockfile && cd ..
 ```
