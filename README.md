@@ -69,6 +69,7 @@ On peut aussi lancer une seule partie : `make test-app`, `make test-remote`, `ma
   - [ADR 005 — Accès aux données de la médiathèque](docs/adr/005-acces-donnees.md)
 - [Modèle de données](docs/technique/modele-donnees.md)
 - [Médiathèque : scan des sources](docs/technique/mediatheque.md)
+- [Médiathèque de démonstration](docs/technique/demo.md)
 - Guide de développement d'extensions : _à venir_
 
 ## Usage de l'IA
