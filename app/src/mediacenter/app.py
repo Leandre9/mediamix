@@ -46,6 +46,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
             help=f"ajoute ce dossier comme source de {label} (option répétable)",
         )
     parser.add_argument(
+        "--demo",
+        metavar="DOSSIER",
+        type=Path,
+        help="médiathèque de démonstration : ajoute ses dossiers Films, Series et Musique, "
+        "puis lance le scan (voir scripts/demo_library.py)",
+    )
+    parser.add_argument(
         "--scan",
         action="store_true",
         help="scanne toutes les sources au démarrage, puis recharge la médiathèque",
@@ -54,13 +61,28 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     return args
 
 
+# Sous-dossiers de la médiathèque de démonstration (scripts/demo_library.py).
+DEMO_FOLDERS = {
+    "Films": ContentType.MOVIES,
+    "Series": ContentType.SHOWS,
+    "Musique": ContentType.MUSIC,
+}
+
+
 def sources_to_add(args: argparse.Namespace) -> list[tuple[Path, ContentType]]:
     """Dossiers demandés en ligne de commande, avec leur type de contenu."""
-    return [
+    sources = [
         (folder, content_type)
         for content_type in ContentType
         for folder in getattr(args, f"add_{content_type.value}")
     ]
+    if args.demo is not None:
+        sources += [
+            (args.demo / name, content_type)
+            for name, content_type in DEMO_FOLDERS.items()
+            if (args.demo / name).is_dir()
+        ]
+    return sources
 
 
 async def prepare_library(
