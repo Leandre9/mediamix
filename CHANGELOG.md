@@ -6,6 +6,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 - Structure du dépôt et gestionnaires de dépendances (uv, pnpm)
 - README, guide de contribution
@@ -28,3 +30,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine
+
+[Unreleased]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/releases/tag/v0.2.0
