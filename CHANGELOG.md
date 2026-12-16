@@ -20,7 +20,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Scan des sources locales : les fichiers vidéo et audio sont parcourus récursivement et enregistrés avec leur chemin, leur taille et leur date de modification ; une source inaccessible garde ses médias
 - Bus d'événements, avec la progression du scan (`ScanStarted`, `ScanProgress`, `ScanFinished`, `ScanFailed`)
 - Documentation technique de la médiathèque (scan des sources)
+- Reprise de lecture : la position est sauvegardée toutes les 10 s, à l'arrêt et en fin de média ; un film entamé affiche « Reprendre à … » et repart à cette position ; un média lu au-delà de 90 % est marqué « vu »
 - Reconnaissance des noms de fichiers vidéo (titre, année, saison, épisode, tags de release retirés) : le scan crée les films et les épisodes ; options `--add-movies`, `--add-shows`, `--add-music` et `--scan` au démarrage
+- Médiathèque de démonstration libre de droits (`scripts/demo_library.py`) : 6 films, une série de 3 épisodes et 23 morceaux, avec la licence de chaque média
+- Commandes `make demo-download`, `make demo` et `make appimage`, et option `--demo DOSSIER` de `mediacenter`
 - Choix de la piste audio et des sous-titres pendant la lecture (menu au clavier), sous-titres intégrés aux MKV et fichiers `.srt` voisins de la vidéo chargés automatiquement
 
 ### Removed

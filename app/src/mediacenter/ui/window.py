@@ -11,8 +11,9 @@ from PySide6.QtQuick import QQuickWindow
 from mediacenter.player import MpvPlayer, Player
 from mediacenter.player.video_item import MpvVideoItem
 from mediacenter.services.movies import MovieService
-from mediacenter.ui.movies import MovieLibraryController, Scheduler
-from mediacenter.ui.playback import PlaybackController
+from mediacenter.services.progress import ProgressService
+from mediacenter.ui.movies import MovieLibraryController
+from mediacenter.ui.playback import PlaybackController, Scheduler
 
 MAIN_QML = Path(__file__).parent / "qml" / "main.qml"
 
@@ -30,12 +31,14 @@ class MainWindow:
         player: Player | None = None,
         movies: MovieService | None = None,
         schedule: Scheduler | None = None,
+        progress: ProgressService | None = None,
     ) -> None:
         self.player = player
-        self.playback = PlaybackController(player)
         if schedule is None:
+            self.playback = PlaybackController(player, progress)
             self.library = MovieLibraryController(movies, self.playback)
         else:
+            self.playback = PlaybackController(player, progress, schedule)
             self.library = MovieLibraryController(movies, self.playback, schedule)
         video_enabled = isinstance(player, MpvPlayer)
 
