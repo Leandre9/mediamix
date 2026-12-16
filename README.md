@@ -36,6 +36,15 @@ cd remote && pnpm install --frozen-lockfile && cd ..
 cd app && uv run mediacenter
 ```
 
+Démonstration en deux commandes, depuis la racine du dépôt :
+
+```bash
+make demo-download   # une seule fois : médiathèque libre de droits (environ 750 Mo) dans media/demo
+make demo            # lance MediaMix sur cette médiathèque, scan compris
+```
+
+`make appimage` construit le paquet Linux (`build/appimage/`). Pour ses propres dossiers : `uv run mediacenter --add-movies DOSSIER --add-shows DOSSIER --add-music DOSSIER --scan` (voir [Médiathèque](docs/technique/mediatheque.md#lancer-un-scan)).
+
 _À compléter : ouverture de la télécommande et appairage._
 
 ## Tests
@@ -70,6 +79,7 @@ On peut aussi lancer une seule partie : `make test-app`, `make test-remote`, `ma
 - [Modèle de données](docs/technique/modele-donnees.md)
 - [Paquet Linux (AppImage)](docs/technique/packaging.md)
 - [Médiathèque : scan des sources](docs/technique/mediatheque.md)
+- [Médiathèque de démonstration](docs/technique/demo.md)
 - Guide de développement d'extensions : _à venir_
 
 ## Usage de l'IA
