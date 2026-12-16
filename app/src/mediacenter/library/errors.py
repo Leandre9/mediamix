@@ -39,6 +39,14 @@ class SourceNotFoundError(LibraryError):
         self.source_id = source_id
 
 
+class MediaNotFoundError(LibraryError):
+    """Aucun média ne porte cet identifiant."""
+
+    def __init__(self, media_id: int) -> None:
+        super().__init__(f"Aucun média avec l'identifiant {media_id}.")
+        self.media_id = media_id
+
+
 class SourceUnavailableError(LibraryError):
     """Le dossier d'une source est introuvable ou illisible au moment du scan.
 

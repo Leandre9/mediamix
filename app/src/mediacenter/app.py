@@ -17,6 +17,7 @@ from mediacenter.library.models import ContentType
 from mediacenter.player import MpvPlayer
 from mediacenter.services import LibraryService
 from mediacenter.services.movies import MovieService
+from mediacenter.services.progress import ProgressService
 from mediacenter.ui import MainWindow
 
 log = logging.getLogger(__name__)
@@ -141,7 +142,9 @@ def main() -> None:
 
     session_factory = create_session_factory(engine)
     player = create_player()
-    window = MainWindow(player, MovieService(session_factory))
+    window = MainWindow(
+        player, MovieService(session_factory), progress=ProgressService(session_factory)
+    )
     window.show()
     if args.play is not None:
         window.play(args.play.resolve().as_uri(), args.play.stem)

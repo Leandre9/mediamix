@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-from collections.abc import Callable, Coroutine
 from typing import Any
 
 from PySide6.QtCore import (
@@ -19,16 +18,15 @@ from PySide6.QtCore import (
 )
 
 from mediacenter.services.movies import MovieService, MovieSummary
-from mediacenter.ui.playback import PlaybackController
+from mediacenter.ui.playback import PlaybackController, Scheduler, format_time
 
 log = logging.getLogger(__name__)
-
-Scheduler = Callable[[Coroutine[Any, Any, None]], object]
 
 TitleRole = Qt.ItemDataRole.UserRole + 1
 YearRole = Qt.ItemDataRole.UserRole + 2
 PosterRole = Qt.ItemDataRole.UserRole + 3
 AccessibleNameRole = Qt.ItemDataRole.UserRole + 4
+ResumeRole = Qt.ItemDataRole.UserRole + 5
 
 
 class MovieListModel(QAbstractListModel):
@@ -63,7 +61,12 @@ class MovieListModel(QAbstractListModel):
         if role == PosterRole:
             return QUrl.fromLocalFile(movie.poster_path).toString() if movie.poster_path else ""
         if role == AccessibleNameRole:
-            return f"{movie.title}, {movie.year}" if movie.year else movie.title
+            name = f"{movie.title}, {movie.year}" if movie.year else movie.title
+            if movie.resume_s is not None:
+                name += f", reprise à {format_time(movie.resume_s)}"
+            return name
+        if role == ResumeRole:
+            return f"Reprendre à {format_time(movie.resume_s)}" if movie.resume_s else ""
         return None
 
     def roleNames(self) -> dict[int, QByteArray]:  # noqa: N802
@@ -72,6 +75,7 @@ class MovieListModel(QAbstractListModel):
             YearRole: QByteArray(b"year"),
             PosterRole: QByteArray(b"poster"),
             AccessibleNameRole: QByteArray(b"accessibleName"),
+            ResumeRole: QByteArray(b"resume"),
         }
 
 
@@ -120,10 +124,10 @@ class MovieLibraryController(QObject):
 
     @Slot(int)
     def play(self, row: int) -> None:
-        """Lance le film de la ligne ``row``."""
+        """Lance le film de la ligne ``row``, là où il avait été arrêté s'il est entamé."""
         movie = self._model.movie(row)
         if movie is not None:
-            self._playback.play(movie.uri, movie.title)
+            self._playback.play(movie.uri, movie.title, movie.resume_s or 0.0, movie.media_id)
 
     def _get_model(self) -> MovieListModel:
         return self._model

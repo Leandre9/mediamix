@@ -8,7 +8,14 @@ from urllib.parse import quote
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from mediacenter.library.models import Media, MediaStatus, Movie, Source, SourceKind
+from mediacenter.library.models import (
+    Media,
+    MediaStatus,
+    Movie,
+    PlaybackPosition,
+    Source,
+    SourceKind,
+)
 
 
 @dataclass(frozen=True)
@@ -20,6 +27,9 @@ class MovieSummary:
     year: int | None
     poster_path: str | None
     uri: str
+    # Position de reprise en secondes, si le film a été entamé.
+    resume_s: float | None = None
+    watched: bool = False
 
 
 def media_uri(kind: SourceKind, source_uri: str, path: str) -> str:
@@ -33,9 +43,12 @@ def media_uri(kind: SourceKind, source_uri: str, path: str) -> str:
 def list_movies(session: Session) -> list[MovieSummary]:
     """Films présents sur une source active, triés par titre puis par année."""
     rows = session.execute(
-        select(Movie, Media.path, Source.kind, Source.uri)
+        select(
+            Movie, Media.path, Media.watched, Source.kind, Source.uri, PlaybackPosition.position_s
+        )
         .join(Media, Movie.media_id == Media.id)
         .join(Source, Media.source_id == Source.id)
+        .outerjoin(PlaybackPosition, PlaybackPosition.media_id == Media.id)
         .where(Media.status == MediaStatus.PRESENT, Source.enabled.is_(True))
         .order_by(func.lower(Movie.title), Movie.year)
     ).all()
@@ -46,8 +59,10 @@ def list_movies(session: Session) -> list[MovieSummary]:
             year=movie.year,
             poster_path=movie.poster_path,
             uri=media_uri(kind, source_uri, path),
+            resume_s=resume_s,
+            watched=watched,
         )
-        for movie, path, kind, source_uri in rows
+        for movie, path, watched, kind, source_uri, resume_s in rows
     ]
 
 
