@@ -1,0 +1,11 @@
+#!/bin/sh
+# Lanceur de l'AppImage MediaMix : Python, dépendances et libmpv embarqués.
+set -e
+HERE="$(dirname "$(readlink -f "$0")")"
+
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export MEDIAMIX_LIBMPV="$HERE/usr/lib/libmpv.so.2"
+export PYTHONNOUSERSITE=1
+unset PYTHONHOME PYTHONPATH
+
+exec "$HERE/usr/python/bin/python3" -c "from mediacenter import main; main()" "$@"

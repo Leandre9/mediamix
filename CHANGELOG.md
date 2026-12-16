@@ -16,6 +16,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Interface de lecture `Player`, implémentation libmpv (`MpvPlayer`) et affichage de la vidéo dans la scène QML (`MpvVideoItem`)
 - Écran de lecture vidéo plein écran, avec bandeau de contrôle pilotable au clavier (`--play FICHIER` pour l'ouvrir directement)
 - Écran « Films » : grille des films de la médiathèque, pilotable au clavier, qui lance la lecture
+- AppImage x86_64 construite par la CI à chaque merge sur `main` (Python, PySide6 et libmpv embarqués, avec leurs licences) et script `scripts/build-appimage.sh`
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine

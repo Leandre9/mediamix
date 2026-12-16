@@ -68,6 +68,7 @@ On peut aussi lancer une seule partie : `make test-app`, `make test-remote`, `ma
   - [ADR 003 — Architecture générale](docs/adr/003-architecture.md)
   - [ADR 005 — Accès aux données de la médiathèque](docs/adr/005-acces-donnees.md)
 - [Modèle de données](docs/technique/modele-donnees.md)
+- [Paquet Linux (AppImage)](docs/technique/packaging.md)
 - Guide de développement d'extensions : _à venir_
 
 ## Usage de l'IA
