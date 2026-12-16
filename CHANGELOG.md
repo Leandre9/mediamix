@@ -21,6 +21,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Bus d'événements, avec la progression du scan (`ScanStarted`, `ScanProgress`, `ScanFinished`, `ScanFailed`)
 - Documentation technique de la médiathèque (scan des sources)
 - Reconnaissance des noms de fichiers vidéo (titre, année, saison, épisode, tags de release retirés) : le scan crée les films et les épisodes ; options `--add-movies`, `--add-shows`, `--add-music` et `--scan` au démarrage
+- Choix de la piste audio et des sous-titres pendant la lecture (menu au clavier), sous-titres intégrés aux MKV et fichiers `.srt` voisins de la vidéo chargés automatiquement
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine

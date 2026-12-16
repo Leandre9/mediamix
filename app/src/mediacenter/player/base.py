@@ -5,6 +5,8 @@ Le reste de l'application ne connaît que ``Player`` : l'implémentation libmpv
 ``FakePlayer``. Tous les signaux sont émis sur le thread principal.
 """
 
+from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import StrEnum
 
 from PySide6.QtCore import QObject, Signal
@@ -23,6 +25,31 @@ class PlaybackState(StrEnum):
 def clamp_volume(volume: int) -> int:
     """Ramène un volume dans l'intervalle 0–100."""
     return max(0, min(MAX_VOLUME, volume))
+
+
+class TrackKind(StrEnum):
+    """Type d'une piste du média en cours."""
+
+    AUDIO = "audio"
+    SUBTITLE = "subtitle"
+
+
+@dataclass(frozen=True)
+class Track:
+    """Piste audio ou de sous-titres du média en cours.
+
+    ``id`` est l'identifiant donné par le moteur, à passer aux commandes de sélection.
+    ``language`` est un code de langue tel que lu dans le fichier (``fr``, ``eng``…).
+    ``external`` indique une piste chargée depuis un fichier à part (``.srt``).
+    """
+
+    id: int
+    kind: TrackKind
+    language: str | None = None
+    title: str | None = None
+    codec: str | None = None
+    selected: bool = False
+    external: bool = False
 
 
 class Player(QObject):
@@ -119,6 +146,7 @@ class Player(QObject):
             if state is PlaybackState.STOPPED:
                 self._position = None
                 self._duration = None
+                self._set_tracks(())
             self.state_changed.emit(state.value)
 
     def _set_position(self, position: float) -> None:
@@ -136,3 +164,38 @@ class Player(QObject):
         if volume != self._volume:
             self._volume = volume
             self.volume_changed.emit(volume)
+
+    # --- Pistes audio et sous-titres -------------------------------------------------------
+
+    tracks_changed = Signal()
+    """La liste des pistes, ou la piste sélectionnée, a changé."""
+
+    _tracks: tuple[Track, ...] = ()
+
+    @property
+    def audio_tracks(self) -> list[Track]:
+        """Pistes audio du média en cours, dans l'ordre du fichier."""
+        return [track for track in self._tracks if track.kind is TrackKind.AUDIO]
+
+    @property
+    def subtitle_tracks(self) -> list[Track]:
+        """Sous-titres du média en cours : intégrés au fichier puis fichiers externes."""
+        return [track for track in self._tracks if track.kind is TrackKind.SUBTITLE]
+
+    def select_audio_track(self, track_id: int) -> None:
+        """Sélectionne la piste audio ``track_id`` (sans effet si elle n'existe pas)."""
+        raise NotImplementedError
+
+    def select_subtitle_track(self, track_id: int | None) -> None:
+        """Affiche le sous-titre ``track_id``, ou masque les sous-titres avec ``None``."""
+        raise NotImplementedError
+
+    def add_subtitle_file(self, path: str) -> None:
+        """Charge un fichier de sous-titres externe (``.srt``) et l'affiche."""
+        raise NotImplementedError
+
+    def _set_tracks(self, tracks: Iterable[Track]) -> None:
+        tracks = tuple(tracks)
+        if tracks != self._tracks:
+            self._tracks = tracks
+            self.tracks_changed.emit()
