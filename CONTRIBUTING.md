@@ -2,12 +2,19 @@
 
 Ce document explique comment proposer une modification au projet.
 
+## Où se trouve quoi
+
+- **Code, branches, pull requests et merges** : [`Leandre9/mediamix`](https://github.com/Leandre9/mediamix). C'est le dépôt `origin` ; on n'y pousse plus rien d'autre.
+- **Issues, milestones et tableau de suivi** : [`EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25`](https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/issues). On n'y pousse plus de code.
+
+Comme les issues sont dans un autre dépôt, on les référence toujours sous leur forme complète : `EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25#<numéro>`. GitHub lie alors la PR à l'issue et ferme l'issue au merge sur `main`.
+
 ## Déroulé d'une contribution
 
-1. **Issue** : toute modification part d'une issue qui décrit l'objectif, les tâches et les critères d'acceptation.
+1. **Issue** : toute modification part d'une issue, créée sur le dépôt de suivi, qui décrit l'objectif, les tâches et les critères d'acceptation.
 2. **Branche** : on crée une branche depuis `main` à jour (voir « Stratégie de branches »).
 3. **Commits** : on commite en suivant Conventional Commits (voir plus bas).
-4. **Pull request** : on ouvre une PR vers `main`, avec `Closes #<numéro>` dans la description pour lier l'issue.
+4. **Pull request** : on ouvre une PR vers `main`, avec `Closes EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25#<numéro>` dans la description pour lier l'issue.
 5. **Review** : au moins un autre membre de l'équipe relit et approuve. La CI doit passer.
 6. **Merge** : l'auteur de la PR merge, puis supprime la branche.
 
@@ -36,7 +43,7 @@ Nous suivons [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.
 
 <corps optionnel : le pourquoi du changement>
 
-Refs #<numéro de l'issue>
+Refs EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25#<numéro de l'issue>
 ```
 
 | Type | Usage |
@@ -120,7 +127,7 @@ La CI (`.github/workflows/ci.yml`) lance sur chaque PR vers `main` le lint, la v
 
 - Une PR traite **une seule issue**.
 - Le titre suit la même convention que les commits.
-- La description indique : le contexte (`Closes #…`), ce qui change, comment tester, et les points à relire.
+- La description indique : le contexte (`Closes EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25#…`), ce qui change, comment tester, et les points à relire.
 - Avant de demander une review : `pre-commit run --all-files` passe et les tests passent en local (voir « Style de code »).
 
 ## Versionnage

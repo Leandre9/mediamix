@@ -8,6 +8,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 
 ### Changed
 - CI runs on GitHub-hosted runners (ubuntu-latest).
+- Code and pull requests move to `Leandre9/mediamix`; issues and milestones stay on the tracking repository.
 
 ## [0.2.0] - 2026-12-16
 
@@ -39,6 +40,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - LICENSE, CHANGELOG, CODE_OF_CONDUCT, `.env.example`
 - Lint et formatage (Ruff, mypy strict, ESLint, Prettier), hooks pre-commit et CI GitHub Actions pour `app/` et `remote/`
 
-[Unreleased]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Leandre9/mediamix/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Leandre9/mediamix/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Leandre9/mediamix/releases/tag/v0.1.0
