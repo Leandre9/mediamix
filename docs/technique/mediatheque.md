@@ -5,7 +5,7 @@ Cette page décrit comment le media center construit et tient à jour la médiat
 | Étape | État | Code |
 |---|---|---|
 | [Scan des sources](#scan-des-sources) | Scan initial disponible (sources locales) ; scan incrémental à venir (#35) | `app/src/mediacenter/library/scanner.py` |
-| Reconnaissance des noms de fichiers | À venir (#36) | — |
+| [Reconnaissance des noms de fichiers](#reconnaissance-des-noms-de-fichiers) | Films et séries, à chaque scan | `app/src/mediacenter/library/recognition.py`, `identify.py` |
 | Enrichissement et cache | À venir (#39, #41) | — |
 
 ## Scan des sources
@@ -57,6 +57,7 @@ flowchart TD
 | `added` | identifiants des médias ajoutés |
 | `unchanged` | nombre de fichiers déjà connus |
 | `unreadable_dirs` | sous-dossiers illisibles |
+| `identified` | médias ajoutés dont le film ou l'épisode a été reconnu |
 | `duration_s` | durée du scan en secondes |
 | `to_process` | médias à envoyer à la reconnaissance et à l'enrichissement (ici, `added`) |
 
@@ -117,3 +118,44 @@ Les tests sont dans `app/tests/library/test_scanner.py` et `app/tests/library/te
 ```bash
 make test-app
 ```
+
+## Reconnaissance des noms de fichiers
+
+À la fin de chaque scan, dans la même transaction, chaque média vidéo ajouté est reconnu d'après son **chemin relatif** : la reconnaissance ne lit ni le fichier ni le réseau. Le type de contenu de la source décide de ce qui est créé :
+
+| Source | Résultat |
+|---|---|
+| Films | une ligne `movie` (titre, année si trouvée) |
+| Séries | une ligne `episode`, rattachée à sa `season` et à sa `series` (créées au besoin, titre de série comparé sans tenir compte de la casse) |
+| Musique | rien : les tags audio seront lus par #38 |
+
+Un média déjà reconnu n'est jamais retraité. Le résultat est une estimation, que l'enrichissement (TMDB, #39) confirmera.
+
+### Règles
+
+1. **Épisode marqué.** `S01E02`, `s01e02`, `S1 E3` ou `1x02` dans le nom. Pour `S01E01E02` ou `S01E01-E02`, seul le premier épisode est gardé. La série est le texte avant le marqueur ; s'il est vide, c'est le dossier parent le plus proche qui n'est pas un dossier de saison. Le texte après le marqueur devient le titre de l'épisode.
+2. **Dossier de saison.** Un fichier dont le nom commence par un numéro (`03.mkv`, `E03`, `Episode 3`, `03 - Titre`) dans un dossier `Saison 1`, `Season 01`, `S01` est l'épisode 3 de cette saison.
+3. **Film.** L'année est la dernière année plausible (1900 à 2099), nue, entre parenthèses ou entre crochets, placée avant les tags de release et pas en tête du nom. Le titre est le texte qui la précède.
+4. **Nettoyage.** Les séparateurs `.` et `_` deviennent des espaces (et `-` quand le nom n'a pas d'autre séparateur). Tout ce qui suit le premier tag de release est retiré : résolution (`1080p`, `4K`, `HDR`), codec (`x264`, `HEVC`), source (`BluRay`, `WEB-DL`, `WEBRip`, `DVDRip`), audio (`AAC`, `DTS`, `5.1`), langue (`MULTI`, `VOSTFR`, `FRENCH`), édition (`EXTENDED`, `REMASTERED`). Les groupes entre crochets ou accolades (`[YTS]`) sont retirés.
+5. **Casse.** Un titre tout en minuscules ou tout en majuscules est mis en casse de titre (petits mots en minuscules, élision française : « d'Amélie ») ; une casse mixte (`iCarly`) est gardée.
+
+| Nom de fichier | Résultat |
+|---|---|
+| `Big.Buck.Bunny.2008.1080p.mkv` | film « Big Buck Bunny », 2008 |
+| `sintel (2010).mp4` | film « Sintel », 2010 |
+| `2001.A.Space.Odyssey.1968.mkv` | film « 2001 A Space Odyssey », 1968 |
+| `Elephants Dream.mkv` | film « Elephants Dream », sans année |
+| `show name 1x02.mp4` | « Show Name », saison 1, épisode 2 |
+| `Show Name/Season 1/03 - Le Titre.mkv` | « Show Name », saison 1, épisode 3, « Le Titre » |
+
+Les cas sont testés dans `app/tests/library/test_recognition.py` ; l'enregistrement en base dans `test_identify.py`.
+
+### Lancer un scan
+
+En attendant l'écran de gestion des sources, on prépare la médiathèque au démarrage :
+
+```bash
+uv run mediacenter --add-movies ~/Vidéos/Films --add-shows ~/Vidéos/Séries --scan
+```
+
+Les options `--add-movies`, `--add-shows` et `--add-music` sont répétables ; une source déjà connue est ignorée. `--scan` seul rescanne toutes les sources actives. Le scan tourne en arrière-plan, et l'écran « Films » se recharge à la fin.

@@ -29,6 +29,7 @@ from mediacenter.library.errors import (
     SourceUnavailableError,
     UnsupportedSourceKindError,
 )
+from mediacenter.library.identify import identify_media
 from mediacenter.library.models import (
     ContentType,
     Media,
@@ -120,6 +121,8 @@ class ScanReport:
     unchanged: int
     unreadable_dirs: list[str]
     duration_s: float = 0.0
+    # Médias ajoutés dont le film ou l'épisode a été reconnu d'après le nom du fichier.
+    identified: int = 0
 
     @property
     def to_process(self) -> list[int]:
@@ -237,12 +240,15 @@ def scan_source(
     except OSError as error:
         raise SourceUnavailableError(source.name, source.uri) from error
 
-    report = replace(apply_scan(session, source, walk), duration_s=time.perf_counter() - started)
+    report = apply_scan(session, source, walk)
+    identified = identify_media(session, report.added)
+    report = replace(report, identified=identified, duration_s=time.perf_counter() - started)
     log.info(
-        "Scan de « %s » en %.2f s : %d ajoutés, %d déjà connus",
+        "Scan de « %s » en %.2f s : %d ajoutés (%d reconnus), %d déjà connus",
         source.name,
         report.duration_s,
         len(report.added),
+        report.identified,
         report.unchanged,
     )
     return report
