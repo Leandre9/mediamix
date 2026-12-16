@@ -9,10 +9,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 ## [0.2.0] - 2026-12-16
 
 ### Added
-- Structure du dépôt et gestionnaires de dépendances (uv, pnpm)
-- README, guide de contribution
-- ADR 001 (stack technique), ADR 002 (moteur de lecture), ADR 003 (architecture)
-- LICENSE, CHANGELOG, CODE_OF_CONDUCT, `.env.example`
 - Base SQLite de la médiathèque (SQLAlchemy, migrations Alembic appliquées au démarrage) et documentation du modèle de données
 - ADR 005 (accès aux données de la médiathèque)
 - Interface de lecture `Player`, implémentation libmpv (`MpvPlayer`) et affichage de la vidéo dans la scène QML (`MpvVideoItem`)
@@ -31,5 +27,15 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine
 
+## [0.1.0] - 2026-11-27
+
+### Added
+- Structure du dépôt et gestionnaires de dépendances (uv, pnpm)
+- README, guide de contribution
+- ADR 001 (stack technique), ADR 002 (moteur de lecture), ADR 003 (architecture)
+- LICENSE, CHANGELOG, CODE_OF_CONDUCT, `.env.example`
+- Lint et formatage (Ruff, mypy strict, ESLint, Prettier), hooks pre-commit et CI GitHub Actions pour `app/` et `remote/`
+
 [Unreleased]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/releases/tag/v0.2.0
+[0.2.0]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/EpitechPGE3-2026/G-PRO-500-PAR-5-1-professionalwork-25/releases/tag/v0.1.0
