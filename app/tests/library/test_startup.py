@@ -25,6 +25,18 @@ def test_parse_source_options() -> None:
     assert args.scan is True
 
 
+def test_demo_option_adds_the_demo_folders(tmp_path: Path) -> None:
+    for name in ("Films", "Series"):
+        (tmp_path / name).mkdir()
+
+    args = parse_args(["--demo", str(tmp_path)])
+
+    assert sources_to_add(args) == [
+        (tmp_path / "Films", ContentType.MOVIES),
+        (tmp_path / "Series", ContentType.SHOWS),
+    ]
+
+
 def test_prepare_library_adds_scans_and_reloads(engine: Engine, tmp_path: Path) -> None:
     films = tmp_path / "Films"
     films.mkdir()

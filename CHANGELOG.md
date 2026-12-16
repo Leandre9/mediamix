@@ -21,6 +21,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le p
 - Documentation technique de la médiathèque (scan des sources)
 - Reconnaissance des noms de fichiers vidéo (titre, année, saison, épisode, tags de release retirés) : le scan crée les films et les épisodes ; options `--add-movies`, `--add-shows`, `--add-music` et `--scan` au démarrage
 - Médiathèque de démonstration libre de droits (`scripts/demo_library.py`) : 6 films, une série de 3 épisodes et 23 morceaux, avec la licence de chaque média
+- Commandes `make demo-download`, `make demo` et `make appimage`, et option `--demo DOSSIER` de `mediacenter`
 
 ### Removed
 - Fichiers du modèle Vite dans `remote/` et dossiers vides `tests/` et `docs/.gitkeep` à la racine

@@ -14,9 +14,8 @@ Usage :
     python3 scripts/demo_library.py --only films   # seulement les films
     python3 scripts/demo_library.py --dry-run      # liste sans télécharger
 
-Puis :
-    uv run mediacenter --add-movies media/demo/Films --add-shows media/demo/Series \\
-        --add-music media/demo/Musique --scan
+Puis, depuis la racine du dépôt : ``make demo``
+(ou ``cd app && uv run mediacenter --demo ../media/demo``).
 
 Bibliothèque standard uniquement : le script tourne sans l'environnement de l'application.
 """

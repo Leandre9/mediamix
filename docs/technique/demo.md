@@ -4,6 +4,17 @@
 
 ## Utilisation
 
+Le plus simple, depuis la racine du dépôt :
+
+```bash
+make demo-download   # télécharge la médiathèque dans media/demo (une seule fois)
+make demo            # lance MediaMix avec les dossiers de media/demo comme sources, et scanne
+```
+
+`make demo` revient à `cd app && uv run mediacenter --demo ../media/demo`. L'option `--demo DOSSIER` ajoute les sous-dossiers `Films` (films), `Series` (séries) et `Musique` (musique) qui existent, puis lance le scan.
+
+Le script s'utilise aussi directement :
+
 ```bash
 python3 scripts/demo_library.py --dry-run        # liste les médias et la taille, sans télécharger
 python3 scripts/demo_library.py                  # tout télécharger dans media/demo
@@ -12,13 +23,7 @@ python3 scripts/demo_library.py --only series    # une seule catégorie : films,
 
 Le script n'utilise que la bibliothèque standard de Python. Un fichier déjà présent n'est pas téléchargé une deuxième fois. Un téléchargement interrompu (fichier `.part`) reprend de zéro au lancement suivant. Si des téléchargements échouent, le script continue, les liste à la fin et rend le code 1.
 
-On déclare ensuite les trois dossiers comme sources, puis on lance le scan :
-
-```bash
-cd app
-uv run mediacenter --add-movies ../media/demo/Films --add-shows ../media/demo/Series \
-    --add-music ../media/demo/Musique --scan
-```
+Sans `make`, on déclare les trois dossiers et on lance le scan avec `cd app && uv run mediacenter --demo ../media/demo`.
 
 Les médias restent hors de Git : le dossier `media/` est ignoré par `.gitignore`.
 
