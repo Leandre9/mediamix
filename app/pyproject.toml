@@ -1,6 +1,6 @@
 [project]
 name = "mediacenter"
-version = "0.1.0"
+version = "0.2.0"
 description = "MediaMix living room media center for Linux, controlled from a smartphone browser"
 readme = "README.md"
 authors = [
